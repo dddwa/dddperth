@@ -94,17 +94,17 @@ jobs:
               run: pnpm run setup
 
             - name: Build
-              run: pnpm nx build website
+              run: pnpm build
 
             - name: Apply D1 migrations (staging)
-              run: pnpm nx d1-migrate-staging website
+              run: pnpm d1-migrate-staging
 
             - name: Deploy
               id: deploy
               run: |
-                  # pipefail so a wrangler/nx failure isn't masked by tee's exit code
+                  # pipefail so a wrangler failure isn't masked by tee's exit code
                   set -o pipefail
-                  output=$(pnpm nx deploy-staging website 2>&1 | tee /dev/stderr)
+                  output=$(pnpm release-staging 2>&1 | tee /dev/stderr)
 
                   # `|| true`: staging deploys to the custom domain, so there is
                   # normally no *.workers.dev URL to find and grep exits 1. With

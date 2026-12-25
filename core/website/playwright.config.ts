@@ -1,12 +1,14 @@
 import type { Project } from '@playwright/test'
 import { defineConfig, devices } from '@playwright/test'
-import { VISUAL_DATE } from './e2e/routes'
+import path from 'node:path'
+import { VISUAL_DATE } from '@conference/e2e/settings'
+import { conferenceDir } from './scripts/conference-dir.ts'
 
 /**
- * Accessibility (axe) + focus-visible e2e suite (`nx e2e website`). Scoped
+ * Accessibility (axe) + focus-visible e2e suite (`pnpm e2e`). Scoped
  * to WCAG 2.1 AA checks on the key public routes — not a general functional
- * e2e suite. See core/website/A11Y_BACKLOG.md for known gaps and the
- * "Accessibility" section of the root CLAUDE.md for how this fits into CI.
+ * e2e suite. See website/A11Y_BACKLOG.md for known gaps and the
+ * "Accessibility" section of docs/testing.md for how this fits into CI.
  *
  * The dev server (not a build+preview) is used deliberately: this app is a
  * Cloudflare Worker via `@cloudflare/vite-plugin`, and `vite preview` doesn't
@@ -52,9 +54,8 @@ const visualViewports: Array<{ name: string; width: number; height: number }> = 
 /**
  * The visual suite renders at a **fixed** date, seeded through the same
  * `__devDateOverride` cookie `date-states.spec.ts` uses. `VISUAL_DATE` and the
- * countdown it implies live in `e2e/routes.ts` beside the other fork-owned
- * fixtures, so a fork edits one file; see there for why it is pinned at all
- * and why it carries no time part.
+ * countdown it implies live in the conference layer's `e2e/settings.ts`; see
+ * there for why it carries no time part.
  *
  * Only the visual projects pin the date. The a11y projects deliberately do
  * not: `date-states.spec.ts` sets its own per-test dates to scan the
@@ -163,7 +164,9 @@ export default defineConfig({
             animations: 'disabled',
         },
     },
-    snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}-{projectName}{ext}',
+    // In the conference layer, because baselines are rendered with its theme.
+    // That keeps core/ identical in every fork.
+    snapshotPathTemplate: path.join(conferenceDir, 'e2e/__screenshots__/{testFilePath}/{arg}-{projectName}{ext}'),
     // Skipped when E2E_BASE_URL is set — the server is already running elsewhere.
     webServer: externalBaseURL ? undefined : {
         // Wrapper, not `pnpm vite` directly: it starts the Sessionize fixture

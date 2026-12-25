@@ -84,13 +84,13 @@ Components receive a serialized provider instant from loaders. [useConferenceClo
 
 Use [MockDateTimeProvider](../website/app/lib/test-utils/mock-date-time-provider.ts) for fixed-clock tests. Check UTC and America/Los_Angeles hosts, conference midnight, opening/closing instants, and a daylight-saving conference zone when changing shared arithmetic. Browser tests should use a different timezone and verify hydration agreement.
 
-Run `pnpm nx temporal-check website` for native/polyfilled agreement, Workers execution, and SSR hydration in Chromium, Firefox, and WebKit. Install engines with `pnpm nx setup-temporal-browsers website`. The probe compiles for ES2020, which rejects top-level `await`, and production-bundle tests verify that shipped client modules contain none. The check asserts that native browsers make no fallback-chunk requests and missing-native browsers load it on demand. It reports isolated date-operation entry and fallback sizes, not whole-site payload.
+Run `pnpm temporal-check` for native/polyfilled agreement, Workers execution, and SSR hydration in Chromium, Firefox, and WebKit. Install engines with `pnpm run setup-temporal-browsers`. The probe compiles for ES2020, which rejects top-level `await`, and production-bundle tests verify that shipped client modules contain none. The check asserts that native browsers make no fallback-chunk requests and missing-native browsers load it on demand. It reports isolated date-operation entry and fallback sizes, not whole-site payload.
 
 For manual date-gated checks use `/admin/settings`, rather than editing config dates. The signed `__adminDateTime` cookie affects only that admin session. E2E may use `__devDateOverride` through the existing development guards (`E2E_DATE_OVERRIDE=true` and a non-production build); preserve the production-bundle exclusion test.
 
 ## Lint enforcement
 
-Nx lint enforces these rules in application code and conference configuration (both forks and standalone core):
+Lint enforces these rules in application code and conference configuration (both forks and standalone core):
 
 - `dates/use-conference-date-time`: config dates must be constructed in getters or functions after initialization; import Temporal through the date module; direct polyfill imports and global Temporal access bypass the shared runtime seam. Luxon is forbidden.
 - `dates/use-date-time-provider`: obtain now from the request provider; operational reads need a narrow documented exception.

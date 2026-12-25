@@ -1,4 +1,7 @@
 packages:
+    # core is a package too: it carries the shared lint tooling, so versions
+    # arrive with /core-pull instead of being copied here.
+    - 'core'
     - 'core/website'
     - 'core/libs/*'
     - 'conference'
@@ -19,13 +22,11 @@ autoInstallPeers: true
 minimumReleaseAge: 4320
 
 # pnpm 10+ blocks dependency lifecycle scripts by default. These are the
-# packages that genuinely need to build on install; without them esbuild,
-# workerd and @swc/core ship no working binary. Regenerate with
-# `pnpm approve-builds` rather than hand-editing.
+# packages that genuinely need to build on install; without them esbuild and
+# workerd ship no working binary. Regenerate with `pnpm approve-builds` rather
+# than hand-editing.
 allowBuilds:
     '@parcel/watcher': true
-    '@swc/core': true
     esbuild: true
     msw: true
-    nx: true
     workerd: true

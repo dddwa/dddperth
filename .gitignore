@@ -38,8 +38,6 @@ testem.log
 .DS_Store
 Thumbs.db
 
-.nx/cache
-.nx/workspace-data
 vite.config.ts.timestamp*
 website/styled-system
 .azure
@@ -59,32 +57,33 @@ vitest.config.*.timestamp*
 docs/prompts
 .playwright-mcp
 
-# Playwright e2e output
-playwright-report/
-test-results/
-blob-report/
-
 .claude/worktrees
 .claude/settings.local.json
 
 website/.wrangler/
-.nx/polygraph
 
-# Wrangler local secrets — both legacy path and the new fork-owned path
-# (which conference/wrangler/.dev.vars resolves to via symlink).
+# Wrangler local secrets — legacy website path, the fork-owned path, and the
+# conference-stub path used when ddd-core runs standalone. The e2e suite's
+# wrangler config (wrangler/e2e/e2e.jsonc) IS committed; only its generated
+# vars and local miniflare state are ignored — e2e/start-dev-server.mjs
+# rewrites .dev.vars on every run.
 website/.dev.vars
 conference/wrangler/.dev.vars
-
-# Generated fresh by e2e/start-dev-server.mjs on every test run. The e2e
-# wrangler config (conference/wrangler/e2e/e2e.jsonc) IS committed; only its
-# generated vars and local miniflare state are ignored.
+conference/wrangler/.wrangler/
 conference/wrangler/e2e/.dev.vars
 conference/wrangler/e2e/.wrangler/
+conference-stub/wrangler/.dev.vars
+conference-stub/wrangler/e2e/.dev.vars
+conference-stub/wrangler/e2e/.wrangler/
+
+# Playwright output — traces, failure screenshots and HTML reports are
+# regenerated on every run and can be large.
+test-results/
+playwright-report/
+blob-report/
 
 qa
 
-.nx/self-healing
-conference/wrangler/.wrangler/
+conference-stub/wrangler/.wrangler/
 
-.nx/migrate-runs
 .vitest

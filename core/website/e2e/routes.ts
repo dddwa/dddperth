@@ -1,3 +1,5 @@
+import { AGENDA_PUBLISHED_AT, VOTING_OPEN_AT } from '@conference/e2e/settings'
+
 /**
  * Shared route list for the a11y, focus-visible and visual suites.
  *
@@ -82,68 +84,6 @@ export const FIXTURE_TALK_ID = '1240238'
  */
 export const FIXTURE_BLOG_SLUG = '2022-11-20-fixture-post-latest'
 
-/**
- * The date the **visual** suite renders at, seeded as a `__devDateOverride`
- * cookie by the `visual-*` projects in `playwright.config.ts`.
- *
- * Without a pin these baselines rot on a timer rather than on a code change:
- * content pages render an "Important Dates" card counting down to the
- * conference date, so `/e2e-content-fixture` captured a live "N days left" —
- * a fresh pixel diff every day, on all 9 of its baselines. It surfaced when a
- * regeneration for an unrelated change silently folded in "46 days left" ->
- * "44 days left".
- *
- * **Fork-owned.** Pick a date comfortably before
- * your conference — far enough out that no date-driven window (CFP, voting,
- * agenda-published) has opened, so the pinned render is the quiet "save the
- * date" state rather than one that shifts as those windows are configured.
- * A literal for the same reason the rest of this file uses literals: it is
- * read outside Vite, where `@conference/*` aliases don't resolve.
- *
- * DDD Perth is 2026-10-03. 2026-06-08 is chosen for **clearance**: it is 20
- * days from the nearest boundary of any window this conference configures
- * (CFP closes 06-28, voting opens 07-13, ticket releases, agenda published
- * 08-24). Sitting mid-window rather than near an edge means a small edit to
- * this date can't silently flip the pinned render into a different state.
- *
- * **Date-only, no time part.** The provider runs the cookie value through
- * `decodeURIComponent`, so an ISO datetime's colons must be percent-encoded to
- * survive the cookie header — and when they aren't, nothing errors: the cookie
- * is silently ignored and the page renders at the live clock.
- */
-export const VISUAL_DATE = '2026-06-08'
-
-/**
- * Days between `VISUAL_DATE` and the conference date, as the countdown pill
- * renders it. Asserted by `visual.spec.ts` so a cookie that fails to apply
- * fails the run instead of quietly restoring the live-clock drift.
- *
- * Update alongside `VISUAL_DATE` (and your conference date). Getting it wrong
- * is safe — it fails loudly with both numbers in the message.
- */
-export const VISUAL_EXPECTED_DAYS_LEFT = 117
-
-/**
- * Dates at which the header's contents differ, for the horizontal-overflow
- * sweep in `visual.spec.ts`. The header's width depends on which CTAs and nav
- * links the conference state shows, so a single pinned date only proves one
- * of them fits.
- *
- * **Fork-owned**, and date-only for the same cookie-encoding reason as
- * `VISUAL_DATE`. Pick one date inside each window your conference configures;
- * a state your conference never reaches can simply be left out.
- */
-export const HEADER_DATE_STATES: Array<{ name: string; date: string }> = [
-    // CFP open and the first ticket release on sale: both header CTAs, the widest state.
-    { name: 'CFP open, tickets on sale', date: VISUAL_DATE },
-    { name: 'talk voting open', date: '2026-07-15' },
-    { name: 'agenda published', date: '2026-09-01' },
-    // Venue replaces About in the nav for the week before the conference.
-    { name: 'conference week', date: '2026-09-28' },
-    { name: 'conference day', date: '2026-10-03' },
-    { name: 'after the conference', date: '2026-11-15' },
-]
-
 export const ROUTES: E2eRoute[] = [
     // `home` deliberately stays a full-page capture: it is the only route
     // whose baseline covers the shared header, nav and footer chrome, and a
@@ -191,17 +131,9 @@ export const VISUAL_MASK_SELECTORS: string[] = []
  * structural suites don't set cookies per route). The live voting flow has
  * its own suite, `e2e/voting.spec.ts`.
  *
- * **`date` is fork-owned.** Core owns the *states*;
- * a conference owns *when* they happen, so each date must fall inside that
- * conference's own voting / agenda-published window. Leave it `undefined`
- * when the conference has no such window — `conference-stub`'s current year
- * is deliberately a "save the date" skeleton with none — and the specs skip
- * rather than fail.
- *
- * Literals rather than values read from `@conference/manifest`:
- * `start-dev-server.mjs` imports this module under plain Node, where the
- * `@conference/*` path aliases don't resolve and a fork's year config can pull
- * in JSON that Node's loader rejects without an import attribute.
+ * The dates come from the conference layer (`conference/e2e/settings.ts`), since
+ * each must fall inside that conference's own window. A state it doesn't have is
+ * `undefined`, and the specs skip rather than fail.
  */
 interface DateDependentRoute {
     path: string
@@ -211,7 +143,7 @@ interface DateDependentRoute {
 
 export const DATE_DEPENDENT_ROUTES: Record<'agendaPublished' | 'votingOpen', DateDependentRoute> = {
     /** The current conference's agenda, once published. Uses fixture data. */
-    agendaPublished: { path: '/agenda/2026', date: '2026-09-01T10:00:00' },
+    agendaPublished: { path: '/agenda/2026', date: AGENDA_PUBLISHED_AT },
     /** The live voting flow. Uses fixture data. */
-    votingOpen: { path: '/voting', date: '2026-07-15T10:00:00' },
+    votingOpen: { path: '/voting', date: VOTING_OPEN_AT },
 }

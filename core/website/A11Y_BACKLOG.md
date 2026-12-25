@@ -83,7 +83,7 @@ they are the only remaining failures in the suite. Everything else passes in bot
 
 - **File:** `core/website/app/routes/_layout.blog._index.tsx`
   **WCAG:** 1.4.3 Contrast (Minimum)
-  **Found by:** automated axe scan (`nx e2e website`), rule `color-contrast`
+  **Found by:** automated axe scan (`pnpm e2e`), rule `color-contrast`
   **Description:** Default browser link/text colours on the unstyled post cards don't meet the 4.5:1 text contrast
   ratio.
   **Suggested fix:** Comes for free once this page gets real PandaCSS styling using the existing theme tokens

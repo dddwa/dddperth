@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { ROUTES } from './routes'
 
 /**
- * WCAG 2.1 AA automated regression suite (see CLAUDE.md's Accessibility
+ * WCAG 2.1 AA automated regression suite (see docs/testing.md's Accessibility
  * section and core/website/A11Y_BACKLOG.md).
  *
  * Scope: one route per public-facing template. The route list lives in

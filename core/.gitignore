@@ -38,8 +38,6 @@ testem.log
 .DS_Store
 Thumbs.db
 
-.nx/cache
-.nx/workspace-data
 vite.config.ts.timestamp*
 website/styled-system
 .azure
@@ -63,7 +61,6 @@ docs/prompts
 .claude/settings.local.json
 
 website/.wrangler/
-.nx/polygraph
 
 # Wrangler local secrets — legacy website path, the fork-owned path, and the
 # conference-stub path used when ddd-core runs standalone. The e2e suite's
@@ -85,8 +82,8 @@ test-results/
 playwright-report/
 blob-report/
 
-
 qa
 
-.nx/self-healing
 conference-stub/wrangler/.wrangler/
+
+.vitest

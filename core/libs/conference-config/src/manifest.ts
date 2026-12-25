@@ -136,7 +136,7 @@ export interface Brand {
 
 /**
  * Deployment-time identity. Used to generate wrangler configs and to drive
- * Nx D1 migration commands. Per-environment values let the same manifest
+ * D1 migration scripts. Per-environment values let the same manifest
  * describe local/staging/production without duplication.
  */
 export interface DeploymentConfig {
