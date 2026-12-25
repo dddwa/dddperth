@@ -70,7 +70,7 @@ App code reads everything fork-specific through the `@conference/*` alias in `we
 | `@conference/build-manifest` | `<conference>/build-manifest.ts` | Build manifest. Importable from `vite.config.ts`, `panda.config.ts`, build scripts. Has Node-only fields. |
 | `@conference/theme` | `<conference>/theme/index.ts` | Theme barrel. Imported by `panda.config.ts`. Separated from `build-manifest` because Panda CJS-bundles `panda.config.ts` and that strips `import.meta`. |
 
-The alias lists two locations: a fork's `/conference/`, then `conference-stub/`. The first that exists wins. Node code that runs before aliases apply (`vite.config.ts`, `vitest.config.ts`, `app/routes.ts`, `playwright.config.ts`, the scripts) asks `website/scripts/conference-dir.ts`, which checks the same two in the same order.
+The alias lists two locations: a fork's `/conference/`, then `conference-stub/`. The fork's wins when it exists. Node code that runs before aliases apply (`vite.config.ts`, `vitest.config.ts`, `app/routes.ts`, `playwright.config.ts`, the scripts) asks `website/scripts/conference-dir.ts`, which checks the same two in the same order.
 
 So **no file in core is edited to suit a layout**, and a fork's `core/` can be byte-identical to this repo. `scripts/core-status.mjs` relies on that: any difference it reports is unsynced work, not setup.
 
