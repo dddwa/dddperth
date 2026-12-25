@@ -1,44 +1,27 @@
-<!-- nx configuration start-->
-<!-- Leave the start & end comments to automatically receive updates. -->
+# DDD Perth
 
-## General Guidelines for working with Nx
+The [dddperth.com](https://dddperth.com) website. `core/` is shared with other conferences and embedded from [ddd-core](https://github.com/dddwa/ddd-core) as a git subtree; `conference/` is ours.
 
-- For navigating/exploring the workspace, invoke the `nx-workspace` skill first - it has patterns for querying projects, targets, and dependencies
-- When running tasks (for example build, lint, test, e2e, etc.), always prefer running the task through `nx` (i.e. `nx run`, `nx run-many`, `nx affected`) instead of using the underlying tooling directly
-- Prefix nx commands with the workspace's package manager (e.g., `pnpm nx build`, `npm exec nx test`) - avoids using globally installed CLI
-- You have access to the Nx MCP server and its tools, use them to help the user
-- For Nx plugin best practices, check `node_modules/@nx/<plugin>/PLUGIN.md`. Not all plugins have this file - proceed without it if unavailable.
-- NEVER guess CLI flags - always check nx_docs or `--help` first when unsure
+Read `core/AGENTS.md` for commands and conventions. Paths in it are relative to `core/`.
 
-## Scaffolding & Generators
+@core/AGENTS.md
 
-- For scaffolding tasks (creating apps, libs, project structure, setup), ALWAYS invoke the `nx-generate` skill FIRST before exploring or calling MCP tools
+## Changing core/
 
-## When to use nx_docs
+Put a change in `conference/` if only DDD Perth would want it, and in `core/` if any conference would. Edit `core/` here freely: this is where features get built and tried on real content. But the change isn't finished when it merges here.
 
-- USE for: advanced config options, unfamiliar flags, migration guides, plugin configuration, edge cases
-- DON'T USE for: basic generator syntax (`nx g @nx/react:app`), standard commands, things you already know
-- The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
+1. Build it here and merge it as usual. Keep names, dates and copy out of `core/`, and give new manifest fields an example in `core/conference-stub/`.
+2. Run `/core-push` with the PR number, soon after merging. It opens the matching ddd-core PR.
+3. Run `/core-pull` to bring down what others have added.
 
+`pnpm core:status` lists what's waiting in each direction. CI posts the same list for the files a PR touches; it never blocks.
 
-<!-- nx configuration end-->
+**Never squash-merge or rebase a `/core-pull` PR.** Use "Create a merge commit". A squash destroys the marker the next pull starts from.
 
-# Wrangler commands
+## Only in this repo
 
-Always give wrangler commands in their Nx form, using the `wrangler` passthrough target (runs `pnpm exec wrangler` from `core/website`, so config paths are relative to that directory):
-
-```bash
-pnpm nx wrangler website -- <wrangler args>
-# e.g.
-pnpm nx wrangler website -- secret list -c ../../conference/wrangler/production.jsonc
-```
-
-Prefer the dedicated targets where they exist (`d1-migrate-local|staging|production`, `deploy-staging`, `deploy-production`) over raw wrangler equivalents.
-
-# Testing time-gated features (voting, CFP, ticket releases, agenda)
-
-Before adding or reviewing dates, clocks, deadlines, date inputs, formatting, calendars, or time-dependent tests, read [Date and time patterns](core/docs/date-time.md). Use standard Temporal values, the configured IANA timezone, and the request datetime provider as documented.
-
-Admins can override the website's current date/time at `/admin/settings` ("Set Override" / "Quick Jump to Important Dates"). The override is stored in the `__adminDateTime` cookie and only affects that admin's own session — the public site is untouched, so it is safe to use in production too.
-
-Use this override to test date-gated behaviour (e.g. jump past a voting/CFP open date) instead of editing the dates in `conference/config/years/*.ts`. In local dev, admin access works without login (`WEBSITE_AUTH_REQUIRED=false` in `conference/wrangler/local.jsonc`).
+- `scripts/` — sponsor, Jira and Cloudflare tooling, run as `pnpm sponsor:add`, `sponsor:cli`, `jira:auth` and `provision:cloudflare`. See `scripts/README.md`.
+- `ARCHITECTURE.md` — the retired mobile app and our other differences from core.
+- The `a11y-e2e` CI job doesn't block merging here, though it does in ddd-core. `core/website/A11Y_BACKLOG.md` lists what's left.
+- Changing the conference dates or windows means updating `conference/e2e/settings.ts` too.
+- Merging to `main` deploys production. Commenting `/deploy-staging` on a PR deploys staging.
