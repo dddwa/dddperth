@@ -29,4 +29,5 @@ allowBuilds:
     '@parcel/watcher': true
     esbuild: true
     msw: true
+    sharp: true
     workerd: true
