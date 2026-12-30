@@ -10,7 +10,7 @@ What the site can do, how a conference switches each part on, and what personal 
 |---|---|---|
 | Home page | `/` | Always on. Text comes from the manifest's `homepage` |
 | Content pages | `/<slug>` | An MDX file in `content/pages/` |
-| Blog | `/blog`, `/blog/:slug`, `/blog.rss` | Always on. The manifest's `blog.legacyHosts` redirects an old blog domain |
+| Blog | `/blog`, `/blog/:slug`, `/blog/rss.xml` | Always on. The manifest's `blog.legacyHosts` redirects an old blog domain |
 | Agenda | `/agenda/:year?`, `/agenda/:year?/talk/:id` | Year config: `sessions` and `agendaPublishedDateTime` |
 | My agenda | `/agenda/my`, `/agenda/my.ics` | The current year's agenda, once published from Sessionize |
 | Sponsors | `/sponsors/:year?` | Year config: `sponsors` |

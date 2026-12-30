@@ -3,6 +3,12 @@ import { expect, test as base } from '@playwright/test'
 export { expect }
 
 /**
+ * Messages about the browser itself, which no change to the app can prevent.
+ * Firefox logs this one on every page since Playwright 1.66.
+ */
+const browserNoise = [/The execution of microtasks on this page was reordered to avoid unsafe execution\./]
+
+/**
  * Every e2e test fails if the browser logs an error or warning, or throws.
  * React reports hydration mismatches, missing keys and bad props only there
  * (the suite runs the dev server, so they're on), and none of them break a
@@ -16,7 +22,7 @@ export const test = base.extend<{ allowedBrowserErrors: RegExp[]; browserErrors:
     browserErrors: [
         async ({ page, allowedBrowserErrors }, use) => {
             const errors: string[] = []
-            const allowed = (text: string) => allowedBrowserErrors.some((pattern) => pattern.test(text))
+            const allowed = (text: string) => [...browserNoise, ...allowedBrowserErrors].some((pattern) => pattern.test(text))
             page.on('console', (message) => {
                 const type = message.type()
                 if ((type === 'error' || type === 'warning') && !allowed(message.text())) {

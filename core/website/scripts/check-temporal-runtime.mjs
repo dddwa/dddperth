@@ -179,5 +179,5 @@ try {
                 }
             } finally { await browser.close() }
         }
-    } finally { await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())) }
+    } finally { await server[Symbol.asyncDispose]() }
 } finally { await rm(directory, { recursive: true, force: true }) }

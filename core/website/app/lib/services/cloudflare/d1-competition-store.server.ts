@@ -15,7 +15,7 @@ function toEntry(row: CompetitionEntryRow): CompetitionEntry {
 export function createD1CompetitionStore(db: D1Database): CompetitionStore {
     return {
         async saveEntry(competitionSlug, input) {
-            // eslint-disable-next-line dates/use-date-time-provider -- Operational expiry, locks, and persisted audit records must follow real time.
+            // oxlint-disable-next-line dates/use-date-time-provider -- Operational expiry, locks, and persisted audit records must follow real time.
             const now = Math.floor(Date.now() / 1000)
             const result = await db
                 .prepare(

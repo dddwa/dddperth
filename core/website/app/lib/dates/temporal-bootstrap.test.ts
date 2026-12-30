@@ -1,21 +1,15 @@
-import { Linter, type Rule } from 'eslint'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { parseAst } from 'vite'
 import { afterEach, expect, it, vi } from 'vitest'
 
-const noTopLevelAwait: Rule.RuleModule = {
-    meta: { schema: [] },
-    create(context) {
-        return {
-            'AwaitExpression, ForOfStatement[await=true]'(node: Rule.Node) {
-                const insideFunction = context.sourceCode.getAncestors(node).some((ancestor) =>
-                    ['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(ancestor.type))
-                if (!insideFunction) {
-                    context.report({ node, message: 'Browser startup must not require top-level await' })
-                }
-            },
-        }
-    },
+type AstNode = { type: string; await?: boolean }
+
+function hasTopLevelAwait(node: AstNode): boolean {
+    if (['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(node.type)) return false
+    if (node.type === 'AwaitExpression' || (node.type === 'ForOfStatement' && node.await)) return true
+    return Object.values(node).flat().some((child: unknown) =>
+        typeof child === 'object' && child !== null && 'type' in child && hasTopLevelAwait(child as AstNode))
 }
 
 afterEach(() => {
@@ -60,20 +54,15 @@ it('ships a browser bundle that still hydrates the document', () => {
     expect(hydrates, 'hydrateRoot(document, ...) is missing from build/client').toBe(true)
 })
 
+it('recognises top-level await, and only top-level', () => {
+    expect(hasTopLevelAwait(parseAst('const a = await b'))).toBe(true)
+    expect(hasTopLevelAwait(parseAst('for await (const a of b) {}'))).toBe(true)
+    expect(hasTopLevelAwait(parseAst('async function f() { await b }; const g = async () => await b'))).toBe(false)
+})
+
 it('ships browser modules without top-level await', () => {
     const files = javascriptFiles(client)
     expect(files.length, 'Run `pnpm test`, or `pnpm build` first, so there is a production build to check').toBeGreaterThan(0)
-    const linter = new Linter()
-    const offenders = files.flatMap((file) => linter.verify(readFileSync(file, 'utf8'), [{
-        languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
-        plugins: {
-            bootstrap: {
-                rules: {
-                    'no-top-level-await': noTopLevelAwait,
-                },
-            },
-        },
-        rules: { 'bootstrap/no-top-level-await': 'error' },
-    }]).map((message) => ({ file, message: message.message })))
+    const offenders = files.filter((file) => hasTopLevelAwait(parseAst(readFileSync(file, 'utf8'))))
     expect(offenders).toEqual([])
 })

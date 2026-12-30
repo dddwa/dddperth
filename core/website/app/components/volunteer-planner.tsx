@@ -494,6 +494,7 @@ export function VolunteerPlanner({
                     {volunteers
                         .filter((volunteer) => volunteer.roles.length > 0)
                         .map((volunteer) => (
+                            // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Drag-only by request, see the TODO above.
                             <li
                                 key={volunteer.id}
                                 className={cx(personClass, chipClass)}

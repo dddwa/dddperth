@@ -33,7 +33,7 @@ if (!blockMatch) {
     console.error(`Could not locate d1DatabaseName block in ${manifestPath}`)
     process.exit(1)
 }
-const fieldMatch = blockMatch[1].match(new RegExp(`${env}\\s*:\\s*['\"]([^'\"]+)['\"]`))
+const fieldMatch = blockMatch[1].match(new RegExp(`${env}\\s*:\\s*['"]([^'"]+)['"]`))
 if (!fieldMatch) {
     console.error(`Could not find d1DatabaseName.${env} in ${manifestPath}`)
     process.exit(1)

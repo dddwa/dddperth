@@ -347,8 +347,8 @@ describe('breaks', () => {
 
     it('keeps talks before and after a break in their own rows', () => {
         renderPlanner([talk()], BOARD_WITH_BREAK)
-        const breakRow = screen.getByLabelText('Break name').closest<HTMLElement>('[style*="grid-row"]')
-        const afterBreak = screen.getByLabelText('Assign talk to slot').closest<HTMLElement>('[style*="grid-row"]')
+        const breakRow = screen.getByLabelText('Break name').closest<HTMLElement>('[style*="grid-area"]')
+        const afterBreak = screen.getByLabelText('Assign talk to slot').closest<HTMLElement>('[style*="grid-area"]')
         // Header is row 1, so: talk row 2, break row 3, talk row 4.
         expect(breakRow?.style.gridRow).toBe('3')
         expect(afterBreak?.style.gridRow).toBe('4')
@@ -403,7 +403,7 @@ describe('board grid alignment', () => {
      * actually positions the card.
      */
     function slotCardFor(title: string) {
-        return screen.getByText(title).closest<HTMLElement>('[style*="grid-row"]')
+        return screen.getByText(title).closest<HTMLElement>('[style*="grid-area"]')
     }
 
     it('puts the first slot of every track in the same grid row', () => {
@@ -429,7 +429,7 @@ describe('board grid alignment', () => {
             <AgendaPlanner board={UNEVEN_BOARD} talks={TALKS} availableLengths={['45 minutes']} onChange={() => {}} onSelectTalk={() => {}} />,
         )
         // Track 1's empty second slot renders its "pick a talk" dropdown.
-        const emptySlot = screen.getByLabelText('Assign talk to slot').closest<HTMLElement>('[style*="grid-row"]')
+        const emptySlot = screen.getByLabelText('Assign talk to slot').closest<HTMLElement>('[style*="grid-area"]')
         expect(emptySlot?.style.gridRow).toBe('3')
         expect(emptySlot?.style.gridColumn).toBe('1')
     })
@@ -453,7 +453,7 @@ describe('tentative talks placed on the board', () => {
 
     /** The slot card is the element carrying the inline grid placement. */
     function slotCardFor(title: string) {
-        return screen.getByText(title).closest<HTMLElement>('[style*="grid-row"]')
+        return screen.getByText(title).closest<HTMLElement>('[style*="grid-area"]')
     }
 
     it('tints a placed tentative talk so an apparently-full agenda still shows it', () => {

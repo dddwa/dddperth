@@ -40,7 +40,7 @@ The fixtures are one typed model (`e2e/fixtures/sessionize/model.ts`), projected
 
 ## Accessibility checks
 
-- **Lint:** `eslint-plugin-jsx-a11y-x`, plus a map from styled-system primitives (`Box`, `Flex`, ...) to native elements in `website/eslint.config.mjs`. An unmapped primitive is skipped silently.
+- **Lint:** oxlint's `jsx-a11y` rules, plus a map from styled-system primitives (`Box`, `Flex`, ...) to native elements in `.oxlintrc.json`. An unmapped primitive is skipped silently.
 - **axe:** WCAG 2.0, 2.1 and 2.2 A/AA on each route, in both themes. Contrast is computed, so passing in dark says nothing about light.
 - **Structure:** one `<main>` and one `<h1>` per route, and skip links whose target can actually be reached at each width.
 - **Focus:** tabs through real pages and asserts a visible outline or shadow, which axe barely covers.

@@ -7,7 +7,8 @@
         "start": "pnpm --filter website run dev",
         "setup": "pnpm --filter website run setup",
         "build": "pnpm --filter website run build",
-        "lint": "pnpm -r --filter '!ddd-core' run lint",
+        "lint": "node core/scripts/lint.mjs",
+        "format": "core/node_modules/.bin/oxfmt -c core/.oxfmtrc.json conference",
         "typecheck": "pnpm -r --filter '!ddd-core' run typecheck",
         "test": "pnpm --filter website run test",
         "test:unit": "pnpm --filter website run test:unit",
@@ -37,14 +38,12 @@
     },
     "private": true,
     "devDependencies": {
-        "chalk": "^5.6.2",
-        "commander": "^15.0.0",
-        "eslint": "10.14.0",
-        "inquirer": "^14.0.2",
-        "prettier": "^3.9.10",
-        "sharp": "^0.35.3",
-        "ts-morph": "^28.0.0",
-        "typescript": "^6.0.3"
+        "chalk": "^6.0.1",
+        "commander": "^15.1.0",
+        "inquirer": "^16.0.3",
+        "sharp": "^0.35.6",
+        "ts-morph": "^29.1.1",
+        "typescript": "7.1.2"
     },
-    "packageManager": "pnpm@12.18.0"
+    "packageManager": "pnpm@12.31.0"
 }

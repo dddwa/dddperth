@@ -1,0 +1,82 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "react", "jsx-a11y"],
+    "jsPlugins": [{ "name": "dates", "specifier": "./lint-rules/date-time.mjs" }],
+    "options": { "typeAware": true, "reportUnusedDisableDirectives": "error" },
+    "categories": { "correctness": "error" },
+    "ignorePatterns": ["**/build", "**/.react-router", "**/styled-system", "**/worker-configuration.d.ts"],
+    "settings": {
+        "jsx-a11y": {
+            // jsx-a11y only checks lowercase tags. Almost everything here renders
+            // through styled-system primitives, so without this map it silently
+            // skips real bugs, like an onClick on a <Box> with no keyboard equivalent.
+            "components": {
+                "Box": "div",
+                "Flex": "div",
+                "Grid": "div",
+                "Container": "div",
+                "VStack": "div",
+                "HStack": "div",
+                "Divider": "hr"
+            }
+        }
+    },
+    "rules": {
+        "no-case-declarations": "error",
+        "no-empty": "error",
+        "no-fallthrough": "error",
+        "no-prototype-builtins": "error",
+        "no-unexpected-multiline": "error",
+        "no-unused-vars": "off",
+        "no-var": "error",
+        "prefer-rest-params": "error",
+        "preserve-caught-error": "error",
+
+        "typescript/ban-ts-comment": "error",
+        "typescript/consistent-type-exports": "error",
+        "typescript/consistent-type-imports": "error",
+        "typescript/no-inferrable-types": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/no-namespace": ["error", { "allowDeclarations": true }],
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unsafe-enum-comparison": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/prefer-promise-reject-errors": "error",
+        "typescript/require-array-sort-compare": "off",
+        "typescript/restrict-plus-operands": "error",
+        "typescript/restrict-template-expressions": "error",
+        "typescript/unbound-method": "off",
+
+        "react/exhaustive-deps": "warn",
+        "react/rules-of-hooks": "error",
+        "react/set-state-in-effect": "warn",
+
+        // Doesn't see a <label htmlFor>. The axe suite checks labels on the rendered page.
+        "jsx-a11y/control-has-associated-label": "off",
+        // Only produced false positives: roles on a CSS-grid schedule that can't
+        // be a <table>, role="img" on inline <svg>, role="status" on live regions.
+        "jsx-a11y/prefer-tag-over-role": "off"
+    },
+    "overrides": [
+        {
+            // Untyped, so these mostly report that a value is `any`.
+            "files": ["**/*.{js,cjs,mjs}"],
+            "rules": {
+                "typescript/no-misused-promises": "off",
+                "typescript/restrict-template-expressions": "off"
+            }
+        },
+        {
+            "files": ["**/website/app/**/*.{ts,tsx}", "**/conference/config/**/*.ts", "**/conference-stub/config/**/*.ts"],
+            "excludeFiles": ["**/*.{test,spec}.{ts,tsx}"],
+            "rules": {
+                "dates/use-date-time-provider": "error",
+                "dates/no-native-date-calendar": "error",
+                "dates/no-temporal-coercion": "error",
+                // Both work where Temporal is native, then crash or bloat everywhere else.
+                "no-restricted-globals": ["error", { "name": "Temporal", "message": "Import it from ~/lib/dates/temporal. See docs/date-time.md." }],
+                "no-restricted-imports": ["error", { "patterns": [{ "group": ["temporal-polyfill", "temporal-polyfill/*"], "message": "Import Temporal from ~/lib/dates/temporal. See docs/date-time.md." }] }]
+            }
+        }
+    ]
+}

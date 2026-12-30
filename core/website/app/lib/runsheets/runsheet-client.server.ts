@@ -125,7 +125,7 @@ const FETCHED_AT_HEADER = 'X-Fetched-At'
 export async function jiraFetch(
     url: string,
     authorization: string,
-    init: RequestInit,
+    init: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> },
     cacheTtlSeconds: number,
     cacheGeneration: string,
 ): Promise<{ body: unknown; fetchedAt: string }> {
@@ -138,7 +138,7 @@ export async function jiraFetch(
     if (cached) {
         return {
             body: await cached.json(),
-            // eslint-disable-next-line dates/use-date-time-provider -- Cache freshness records actual fetch time.
+            // oxlint-disable-next-line dates/use-date-time-provider -- Cache freshness records actual fetch time.
             fetchedAt: cached.headers.get(FETCHED_AT_HEADER) ?? new Date().toISOString(),
         }
     }
@@ -156,7 +156,7 @@ export async function jiraFetch(
     }
 
     const body: unknown = await res.json()
-    // eslint-disable-next-line dates/use-date-time-provider -- Cache freshness records actual fetch time.
+    // oxlint-disable-next-line dates/use-date-time-provider -- Cache freshness records actual fetch time.
     const fetchedAt = new Date().toISOString()
     await cache.put(
         cacheKey,

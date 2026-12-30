@@ -466,6 +466,7 @@ async function showTokenCheatSheet(portalConfig) {
  * end up inside the token) plus stray whitespace from wrapped lines.
  */
 function sanitizeToken(raw) {
+    // oxlint-disable-next-line no-control-regex -- Matching the escape character is the point.
     return raw.replace(/\u001b\[[0-9;?]*[A-Za-z~]/g, '').replace(/\s+/g, '')
 }
 

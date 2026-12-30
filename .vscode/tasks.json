@@ -45,7 +45,7 @@
         {
             "label": "Check: lint",
             "type": "shell",
-            "command": "pnpm lint",
+            "command": "pnpm lint --format stylish",
             "problemMatcher": ["$eslint-stylish"]
         },
         {
