@@ -25,19 +25,9 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import net from 'node:net'
-import fs from 'node:fs'
+import { websiteDir, workspaceRoot as repoRoot } from '../website/scripts/conference-dir.ts'
 
 const require = createRequire(import.meta.url)
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-// A fork embeds this project at core/website/; ddd-core standalone has it at
-// website/. Resolve by looking, so one script serves both.
-const websiteDir = [path.join(repoRoot, 'core', 'website'), path.join(repoRoot, 'website')].find((dir) =>
-    fs.existsSync(path.join(dir, 'playwright.config.ts')),
-)
-if (!websiteDir) {
-    console.error('[vr] Could not find the website project (looked in core/website/ and website/).')
-    process.exit(1)
-}
 /** Same path, expressed inside the container, which mounts repoRoot at /w. */
 const containerWorkdir = `/w/${path.relative(repoRoot, websiteDir)}`
 // 3802: its own port, distinct from `pnpm start` (3800) and the a11y suite

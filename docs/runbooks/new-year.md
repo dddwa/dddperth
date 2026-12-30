@@ -92,18 +92,17 @@ For each environment (and locally in `conference/wrangler/.dev.vars`). Run
 these from the repo root:
 
 ```bash
-pnpm nx wrangler website -- secret put SESSIONIZE_<YEAR>_SESSIONS -c ../../conference/wrangler/staging.jsonc
-pnpm nx wrangler website -- secret put SESSIONIZE_<YEAR>_SESSIONS -c ../../conference/wrangler/production.jsonc
-pnpm nx wrangler website -- secret put SESSIONIZE_<YEAR>_ALL_SESSIONS -c ../../conference/wrangler/staging.jsonc
-pnpm nx wrangler website -- secret put SESSIONIZE_<YEAR>_ALL_SESSIONS -c ../../conference/wrangler/production.jsonc
+pnpm wrangler secret put SESSIONIZE_<YEAR>_SESSIONS -c ../../conference/wrangler/staging.jsonc
+pnpm wrangler secret put SESSIONIZE_<YEAR>_SESSIONS -c ../../conference/wrangler/production.jsonc
+pnpm wrangler secret put SESSIONIZE_<YEAR>_ALL_SESSIONS -c ../../conference/wrangler/staging.jsonc
+pnpm wrangler secret put SESSIONIZE_<YEAR>_ALL_SESSIONS -c ../../conference/wrangler/production.jsonc
 ```
 
 > **Why the long form.** Environments are separate config *files* here, not
 > `[env.*]` sections — `--env staging` fails with "No environment found",
 > then "Required Worker name missing" because the name lives in the file it
-> didn't load. And wrangler is a devDependency of `core/website`, so a bare
-> `pnpm wrangler` from the root won't resolve; `nx wrangler website --` runs
-> it with the right cwd. The `-c` path is relative to `core/website`.
+> didn't load. `pnpm wrangler` is a root script that runs wrangler inside
+> `core/website`, so the `-c` path is relative to `core/website`.
 
 Values come from the Sessionize event admin page → API:
 
@@ -120,8 +119,8 @@ that page is saved, the portal falls back to `speakerPortal` /
 The ticket claim link can instead still be set as a secret:
 
 ```bash
-pnpm nx wrangler website -- secret put SPEAKER_TICKET_CLAIM_URL_<YEAR> -c ../../conference/wrangler/staging.jsonc
-pnpm nx wrangler website -- secret put SPEAKER_TICKET_CLAIM_URL_<YEAR> -c ../../conference/wrangler/production.jsonc
+pnpm wrangler secret put SPEAKER_TICKET_CLAIM_URL_<YEAR> -c ../../conference/wrangler/staging.jsonc
+pnpm wrangler secret put SPEAKER_TICKET_CLAIM_URL_<YEAR> -c ../../conference/wrangler/production.jsonc
 ```
 
 The value is the Tito "with" link for the speaker release, e.g.
@@ -131,8 +130,8 @@ the dashboard doesn't render the claim action. Delete it once every speaker
 has claimed:
 
 ```bash
-pnpm nx wrangler website -- secret delete SPEAKER_TICKET_CLAIM_URL_<YEAR> -c ../../conference/wrangler/staging.jsonc
-pnpm nx wrangler website -- secret delete SPEAKER_TICKET_CLAIM_URL_<YEAR> -c ../../conference/wrangler/production.jsonc
+pnpm wrangler secret delete SPEAKER_TICKET_CLAIM_URL_<YEAR> -c ../../conference/wrangler/staging.jsonc
+pnpm wrangler secret delete SPEAKER_TICKET_CLAIM_URL_<YEAR> -c ../../conference/wrangler/production.jsonc
 ```
 
 ### e. Cut over from the previous year
@@ -153,10 +152,10 @@ Once the new year's secrets are set in all environments, the previous year's API
 2. Remove the previous year's secrets from staging and production:
 
     ```bash
-    pnpm nx wrangler website -- secret delete SESSIONIZE_<PREV>_SESSIONS -c ../../conference/wrangler/staging.jsonc
-    pnpm nx wrangler website -- secret delete SESSIONIZE_<PREV>_SESSIONS -c ../../conference/wrangler/production.jsonc
-    pnpm nx wrangler website -- secret delete SESSIONIZE_<PREV>_ALL_SESSIONS -c ../../conference/wrangler/staging.jsonc
-    pnpm nx wrangler website -- secret delete SESSIONIZE_<PREV>_ALL_SESSIONS -c ../../conference/wrangler/production.jsonc
+    pnpm wrangler secret delete SESSIONIZE_<PREV>_SESSIONS -c ../../conference/wrangler/staging.jsonc
+    pnpm wrangler secret delete SESSIONIZE_<PREV>_SESSIONS -c ../../conference/wrangler/production.jsonc
+    pnpm wrangler secret delete SESSIONIZE_<PREV>_ALL_SESSIONS -c ../../conference/wrangler/staging.jsonc
+    pnpm wrangler secret delete SESSIONIZE_<PREV>_ALL_SESSIONS -c ../../conference/wrangler/production.jsonc
     ```
 
 3. Remove the previous year's entries from `conference/wrangler/.dev.vars`.

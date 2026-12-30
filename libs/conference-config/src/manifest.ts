@@ -136,7 +136,7 @@ export interface Brand {
 
 /**
  * Deployment-time identity. Used to generate wrangler configs and to drive
- * Nx D1 migration commands. Per-environment values let the same manifest
+ * D1 migration scripts. Per-environment values let the same manifest
  * describe local/staging/production without duplication.
  */
 export interface DeploymentConfig {
@@ -203,6 +203,31 @@ export interface ContentPaths {
 }
 
 /**
+ * Brand artwork that core renders as inline React components rather than
+ * fetching by URL, so `content.publicDir` can't reach it. Paths are absolute
+ * SVG files, resolved like `ContentPaths`. The `conference-brand` vite plugin
+ * compiles them through svgr and exposes them as `virtual:conference-brand`.
+ *
+ * Kept apart from the runtime `brand` block (contact emails, domain) because
+ * these are build-time file paths, which must stay out of the browser bundle.
+ */
+export interface BrandAssets {
+    /**
+     * Header, footer and portal wordmark. Any `currentColor` fill takes the
+     * surrounding text colour, so the wordmark can adapt to light and dark
+     * surfaces. Rendered at roughly 153x28; keep a similar aspect ratio.
+     */
+    logo: string
+    /**
+     * The three marks layered in the home-page hero parallax, left to right.
+     * Each is drawn at 38% of the panel width; the first sits in front and its
+     * height sets the panel's, so it should be the tallest. The layout was
+     * tuned for portrait marks of roughly 711x1034.
+     */
+    heroMarks: readonly [string, string, string]
+}
+
+/**
  * Optional homepage content slots. Each field names an MDX slug that the
  * fork ships in `conference/content/pages/`. When set, the corresponding
  * core component renders that MDX in place of its built-in copy.
@@ -245,40 +270,6 @@ export interface NavItem {
  * tickets/voting CTAs on top of these. Order is preserved.
  */
 export type NavConfig = NavItem[]
-
-/**
- * Optional mobile app advertising. When set, /app is reachable and links to
- * the app stores. When absent, /app returns 404 (most forks don't have a
- * mobile app and shouldn't surface a dead route).
- *
- * `retired` splits those two behaviours apart. A fork that has stopped
- * maintaining its app still has copies installed on people's phones, and
- * those copies poll /app-config on launch — so the endpoint must keep
- * answering even once the website stops advertising the app. Set `retired`
- * and /app 404s like a fork with no app at all, while /app-config continues
- * to serve and carries a `notice` telling the app to point its users back
- * at the website.
- */
-export interface MobileApp {
-    iosUrl: string
-    androidUrl: string
-    /** Bundle ID surfaced via /app-config to the mobile app itself. */
-    iosBundleId?: string
-    androidBundleId?: string
-    /**
-     * Set once the app is no longer maintained. Stops the website
-     * advertising it (/app 404s, store links disappear) without cutting off
-     * the installed copies that still depend on /app-config.
-     *
-     * Deliberately a bare flag and not a place to put banner copy. Telling
-     * the app's remaining users anything is what `/app-announcements`
-     * already does, and that channel has the decisive advantage: the
-     * installed builds already know how to render it. A new config field
-     * would only reach a build shipped after it was added — which, for an
-     * app nobody is rebuilding, is no one.
-     */
-    retired?: boolean
-}
 
 /**
  * Jira wiring for the sponsor portal sync. All values are fork-owned config
@@ -793,8 +784,6 @@ export interface ConferenceManifest {
     nav: NavConfig
     /** Fork-supplied homepage content. Optional — sensible fallbacks exist. */
     homepage?: HomepageContentSlots
-    /** Mobile app config. Omit for forks without an app — /app returns 404 then. */
-    mobileApp?: MobileApp
     /** Public volunteer run sheet. Omit for forks without one — /runsheets returns 404 then. */
     runsheets?: RunsheetsConfig
     /** Sponsor portal config. Omit for forks without one — /sponsor-portal returns 404 then. */
@@ -806,6 +795,106 @@ export interface ConferenceManifest {
     meetTheExperts?: MeetTheExpertsConfig
     /** Blog config. Optional — the blog works without it. */
     blog?: BlogConfig
+    /**
+     * Hidden competition entry forms, each served at `/competition/<slug>`.
+     * Omit (or leave empty) for none — every `/competition/*` URL is a 404 then.
+     */
+    competitions?: CompetitionConfig[]
+    /**
+     * Hidden surveys, each served at `/survey/<slug>`. Omit (or leave empty)
+     * for none — every `/survey/*` URL is a 404 then.
+     */
+    surveys?: SurveyConfig[]
+}
+
+/**
+ * A survey: a hidden page of questions, like a competition (no nav link, not
+ * in the sitemap, `noindex`). Responses are anonymous unless the respondent
+ * chooses to leave an email, and every response is kept. Answers appear,
+ * tallied, at /admin/surveys.
+ *
+ * Every question is optional for the respondent unless `required` is set.
+ */
+export interface SurveyConfig {
+    /**
+     * URL segment (`/survey/<slug>`): lowercase letters, digits and hyphens.
+     * Responses are stored under it, so **don't rename it once responses exist**.
+     */
+    slug: string
+    title: string
+    /** Intro paragraphs shown above the questions. */
+    description: string[]
+    /**
+     * Answers are stored by question `id`, so once responses exist: don't
+     * change a question's `id` or reuse it for a different question, and
+     * prefer adding options to renaming them (renamed options split the tally).
+     */
+    questions: SurveyQuestion[]
+    /** Offer an optional email field for follow-up. Defaults to true. */
+    askForEmail?: boolean
+    /** Where the email field sits: before the questions or after them. Defaults to `'last'`. */
+    emailPosition?: 'first' | 'last'
+    /**
+     * Help text under the email field, replacing the default "follow up about
+     * your answers" note — e.g. to say it's needed to enter a prize draw.
+     */
+    emailHint?: string
+    /** Responses accepted from `opens` (inclusive) until `closes` (exclusive). Define as getters. */
+    opens: Temporal.ZonedDateTime
+    closes: Temporal.ZonedDateTime
+}
+
+interface SurveyQuestionBase {
+    /** Stable key for the answer: lowercase letters, digits and hyphens. */
+    id: string
+    label: string
+    hint?: string
+    required?: boolean
+}
+
+export type SurveyQuestion =
+    /** Pick one. `allowOther` adds an "Other" choice with a text box. */
+    | (SurveyQuestionBase & { kind: 'single'; options: string[]; allowOther?: boolean })
+    /** Pick any. `maxChoices` caps how many. `allowOther` adds an "Other" choice with a text box. */
+    | (SurveyQuestionBase & { kind: 'multiple'; options: string[]; allowOther?: boolean; maxChoices?: number })
+    /** A 1–5 rating, with words for each end. */
+    | (SurveyQuestionBase & { kind: 'scale'; minLabel: string; maxLabel: string })
+    /** Free text. `long` gives a multi-line box. */
+    | (SurveyQuestionBase & { kind: 'text'; long?: boolean })
+
+/**
+ * A competition entry form. The page is deliberately hidden: it is never
+ * linked from the nav or listed in `sitemap.xml`, and it tells crawlers not
+ * to index it. People reach it from a link or QR code you hand out, so make
+ * `slug` hard to guess if it shouldn't be found by trying `/competition/x`.
+ *
+ * Entrants give a name, an email and an answer, and must tick the terms box.
+ * One entry per email per competition.
+ */
+export interface CompetitionConfig {
+    /**
+     * URL segment (`/competition/<slug>`): lowercase letters, digits and
+     * hyphens. Entries are stored under it, so **don't rename it once entries
+     * exist** — they'd stay under the old slug.
+     */
+    slug: string
+    /** Page heading, e.g. "Win a LEGO set". */
+    title: string
+    /** Intro paragraphs shown above the form: what's up for grabs and how to win. */
+    description: string[]
+    /** The label on the answer field, e.g. "In 25 words or less, why …?" */
+    question: string
+    /** Optional help text under the question. */
+    answerHint?: string
+    /** Link to the competition's terms and conditions, which entrants must accept. */
+    termsUrl: string
+    /**
+     * Entries are accepted from `opens` (inclusive) until `closes`
+     * (exclusive). Define these as getters calling `conferenceTime(...)`, like
+     * the year configs, so they're built after Temporal is initialised.
+     */
+    opens: Temporal.ZonedDateTime
+    closes: Temporal.ZonedDateTime
 }
 
 export interface BlogConfig {
@@ -835,4 +924,5 @@ export interface ConferenceBuildManifest<TTheme = unknown> extends ConferenceMan
     deployment: DeploymentConfig
     theme: ThemeRefs<TTheme>
     content: ContentPaths
+    brandAssets: BrandAssets
 }

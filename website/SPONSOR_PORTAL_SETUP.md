@@ -94,7 +94,7 @@ JIRA_STUB=true
 Then:
 
 ```bash
-pnpm nx d1-migrate-local website   # once — creates the sponsor tables
+pnpm d1-migrate-local   # once — creates the sponsor tables
 pnpm start                          # http://localhost:3800
 ```
 
@@ -157,20 +157,20 @@ The hourly cron only exists in the production wrangler config. To exercise the `
 handler locally, run the built worker with wrangler's scheduled test endpoint:
 
 ```bash
-pnpm nx build website
-pnpm nx wrangler website -- dev -c build/server/wrangler.json --test-scheduled \
+pnpm build
+pnpm wrangler dev -c build/server/wrangler.json --test-scheduled \
     --persist-to .wrangler/state --var JIRA_STUB:true
 curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=0+*+*+*+*"
 ```
 
-(`nx wrangler website` runs the locally-installed wrangler from `core/website` — wrangler is a
+(`pnpm wrangler` runs the locally-installed wrangler from `core/website` — wrangler is a
 devDependency there, not a global install, so a bare `wrangler` on your PATH won't exist.)
 
 You should see `Sponsor sync (cron): …` in the wrangler output.
 
 ### Unit tests
 
-`pnpm nx test website` — sync planning lives in `app/lib/sponsors/sync-plan.test.ts`, profile
+`pnpm test` — sync planning lives in `app/lib/sponsors/sync-plan.test.ts`, profile
 rules and upload validation in `app/lib/sponsors/profile.test.ts`.
 
 ## Committee import flow (portal → website)
@@ -180,7 +180,7 @@ pnpm sponsor:add    # http://localhost:3802 → "Portal Import" tab
 ```
 
 Pick the environment, **Fetch submissions** (shells out to `wrangler d1 execute --remote`; you
-must be logged in — `pnpm nx wrangler website -- login`), then **Import** on a sponsor: the Add Sponsor form pre-fills, the
+must be logged in — `pnpm wrangler login`), then **Import** on a sponsor: the Add Sponsor form pre-fills, the
 logo downloads from R2 and runs through the usual light/dark processing, and **Approve & Save**
 writes `conference/public/images/sponsors/` files + the `conference/config/years/<year>.ts`
 entry exactly like a manual add. Commit the result.
@@ -206,13 +206,13 @@ a phantom update.
 
 1. **R2 buckets** (once):
     ```bash
-    pnpm nx wrangler website -- r2 bucket create dddperth-sponsor-assets-staging
-    pnpm nx wrangler website -- r2 bucket create dddperth-sponsor-assets-prod
+    pnpm wrangler r2 bucket create dddperth-sponsor-assets-staging
+    pnpm wrangler r2 bucket create dddperth-sponsor-assets-prod
     ```
     (names referenced from `conference/wrangler/{staging,production}.jsonc`). Requires R2 to be
     enabled on the Cloudflare account and a `wrangler login` token that includes the R2 scope —
     if you get `[code: 10042]` or a permission error, check both (log in via
-    `pnpm nx wrangler website -- login`; verify the account with `… -- whoami`).
+    `pnpm wrangler login`; verify the account with `pnpm wrangler whoami`).
 2. **Secrets** (once, per env):
     ```bash
     pnpm jira:auth --secrets staging
@@ -222,9 +222,9 @@ a phantom update.
     and `JIRA_API_BASE_URL` via `wrangler secret put`. Use the committee service account here (it
     needs permission to read and edit issues in the sponsors project), not a personal token — a
     scoped token with `read:jira-work` + `write:jira-work` is the least-privilege option.
-3. **D1 migrations**: `pnpm nx d1-migrate-staging website` / `d1-migrate-production website`
+3. **D1 migrations**: `pnpm d1-migrate-staging` / `pnpm d1-migrate-production`
    (includes `0023_sponsor_two_way_sync.sql`, which backfills existing profile submissions).
-4. **Deploy**: the usual `nx deploy-staging|deploy-production website`.
+4. **Deploy**: the usual `pnpm deploy-staging` / `pnpm deploy-production`.
    `prepare-deploy-config.mjs` carries the env's R2 binding and cron triggers into the built
    wrangler config (staging deliberately has no cron, `JIRA_WRITEBACK_ENABLED=false`, and a
    `JIRA_SYNC_JQL` scoped to `portal-test` issues — it syncs manually, sees only test issues, and

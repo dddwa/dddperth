@@ -18,10 +18,12 @@
  */
 
 import type { ConferenceManifest } from '@ddd/conference-config'
+import { competitions } from './config/competitions.ts'
 import { nav } from './config/nav.ts'
 import { conferenceConfigPublic } from './config/public.ts'
 import { socials } from './config/socials.ts'
 import { speakerPortal } from './config/speaker-portal.ts'
+import { surveys } from './config/surveys.ts'
 import { conferenceConfig } from './config/years-index.ts'
 
 // Year keys this stub knows about. Re-exported so consumers can constrain
@@ -53,13 +55,11 @@ export const conferenceManifest: ConferenceManifest = {
         // the footer doesn't render the section at all. Compare with DDD
         // Perth's manifest which sets this slug.
     },
-    // mobileApp intentionally left undefined — DevConf Example doesn't have
-    // a mobile app, so /app returns 404. This shows the opt-in pattern:
-    // forks add mobileApp only after publishing to the app stores.
-
     // runsheets intentionally left undefined — the volunteer run sheet reads
     // a fork's own Jira board (site, project, custom field ids and the
     // committee's label vocabulary), none of which a stub can invent, so
     // /runsheets returns 404 here. A fork adds it once its board exists;
     // see /conference/config/runsheets.ts in DDD Perth's repo.
+    competitions,
+    surveys,
 }

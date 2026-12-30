@@ -16,7 +16,6 @@ declare module 'virtual:mdx-bundles' {
     export interface MdxBundleEntry {
         frontmatter: Record<string, unknown>
         load: () => Promise<MdxBundleModule>
-        code: () => Promise<string>
     }
     const bundles: {
         page: Record<string, MdxBundleEntry>
@@ -28,4 +27,11 @@ declare module 'virtual:mdx-bundles' {
 declare module 'virtual:blog-authors' {
     const authorsYaml: string
     export default authorsYaml
+}
+
+declare module 'virtual:conference-brand' {
+    import type { ComponentType, SVGProps } from 'react'
+    type SvgComponent = ComponentType<SVGProps<SVGSVGElement> & { title?: string }>
+    export const Logo: SvgComponent
+    export const heroMarks: readonly [SvgComponent, SvgComponent, SvgComponent]
 }

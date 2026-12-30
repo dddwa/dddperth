@@ -8,24 +8,24 @@ There is no role / handle list in code. Anyone whose email is in the `auth_allow
 
 To add an admin in any environment:
 
-Run from the repo root (`nx wrangler website --` runs the locally-installed
+Run from the repo root (`pnpm wrangler` runs the locally-installed
 wrangler with the right cwd; `-c` is relative to `core/website`):
 
 ```bash
 # Local
-pnpm nx wrangler website -- d1 execute dddperth-voting-local --local --command \
+pnpm wrangler d1 execute dddperth-voting-local --local --command \
   "INSERT INTO auth_allowlist (email, name, added_at) VALUES ('person@example.com', 'Person Name', unixepoch())"
 
 # Staging / production — same command, drop --local and add the matching config:
-pnpm nx wrangler website -- d1 execute dddperth-voting-staging -c ../../conference/wrangler/staging.jsonc --remote --command "..."
-pnpm nx wrangler website -- d1 execute dddperth-voting-prod -c ../../conference/wrangler/production.jsonc --remote --command "..."
+pnpm wrangler d1 execute dddperth-voting-staging -c ../../conference/wrangler/staging.jsonc --remote --command "..."
+pnpm wrangler d1 execute dddperth-voting-prod -c ../../conference/wrangler/production.jsonc --remote --command "..."
 ```
 
 To revoke access, delete the row.
 
 ## Local development
 
-1. Make sure D1 migrations have been applied: `pnpm nx d1-migrate-local website`.
+1. Make sure D1 migrations have been applied: `pnpm d1-migrate-local`.
 2. Add yourself to `auth_allowlist` (the initial migration seeds `jake@ginnivan.net`).
 3. `pnpm start`, then visit http://localhost:3800/auth/login.
 4. Enter your email and submit. With no `RESEND_API_KEY` configured locally, the magic link is printed to the dev-server console.

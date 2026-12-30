@@ -16,16 +16,16 @@ autoInstallPeers: true
 # fixes. Override per-install with `--minimum-release-age=0`, or exclude
 # specific packages via `minimumReleaseAgeExclude` if a vetted dep blocks a
 # CI bump.
-minimumReleaseAge: 0
+minimumReleaseAge: 4320
 
 # pnpm 11 refuses to run dependency build scripts unless they're listed here,
 # and errors on install until every entry is an explicit boolean. These are the
 # build-time toolchain packages (native binaries and codegen) that genuinely
-# need their install scripts; without them `nx`, `vite` and `workerd` don't run.
+# need their install scripts; without them `vite` and `workerd` don't run.
+# @parcel/watcher (via @pandacss/dev) ships prebuilt binaries as optional deps;
+# its install script only compiles from source when none matches, so it's off.
 allowBuilds:
-    '@swc/core': true
+    '@parcel/watcher': false
     esbuild: true
-    msw: true
-    nx: true
     sharp: true
     workerd: true

@@ -1,5 +1,4 @@
 {
-    "extends": "../../tsconfig.base.json",
     "include": ["src/**/*.ts"],
     "compilerOptions": {
         "lib": ["ES2022"],
@@ -12,6 +11,7 @@
         "target": "ES2022",
         "strict": true,
         "isolatedModules": true,
+        "allowImportingTsExtensions": true,
         "esModuleInterop": true,
         "resolveJsonModule": true,
         "skipLibCheck": true,

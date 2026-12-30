@@ -1,12 +1,15 @@
-import { configs } from '@nx/eslint-plugin'
-import jsxA11y from 'eslint-plugin-jsx-a11y'
-import react from 'eslint-plugin-react'
-import jsonParser from 'jsonc-eslint-parser'
+import eslintReact from '@eslint-react/eslint-plugin'
+import js from '@eslint/js'
+import jsxA11y from 'eslint-plugin-jsx-a11y-x'
+import globals from 'globals'
 import ts from 'typescript-eslint'
 import baseConfig from '../eslint.config.mjs'
 import dateRules from '../eslint-rules/date-time.mjs'
 
 const __dirname = import.meta.dirname
+
+const scriptFiles = ['**/*.{js,jsx,cjs,mjs}']
+const sourceFiles = [...scriptFiles, '**/*.{ts,tsx,cts,mts}']
 
 export default [
     {
@@ -25,36 +28,30 @@ export default [
             'eslint.config.cjs',
             'vite.config.js',
             'mocks/index.js',
-            'safe-routes.d.ts',
             'postcss.config.cjs',
             'app/styled-system',
             'scripts/**',
         ],
     },
-    ...configs['flat/base'],
-    ...configs['flat/javascript'],
-    ...configs['flat/typescript'],
+    { files: sourceFiles, ...js.configs.recommended },
+    {
+        files: scriptFiles,
+        languageOptions: { parser: ts.parser, globals: { ...globals.browser, ...globals.node } },
+    },
     ...ts.configs.recommendedTypeChecked,
-    react.configs.flat.recommended, // This is not a plugin object, but a shareable config object
-    react.configs.flat['jsx-runtime'], // Add this if you are using React 17+
-    jsxA11y.flatConfigs.recommended,
+    // Also covers the hooks rules (rules-of-hooks, exhaustive-deps and the
+    // React Compiler checks), so eslint-plugin-react-hooks isn't loaded too.
+    {
+        files: ['**/*.ts', '**/*.tsx'],
+        ...eslintReact.configs['recommended-type-checked'],
+    },
+    jsxA11y.configs.recommended,
     {
         files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
         rules: {
-            '@nx/enforce-module-boundaries': [
-                'error',
-                {
-                    enforceBuildableLibDependency: true,
-                    allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?js$'],
-                    depConstraints: [
-                        {
-                            sourceTag: '*',
-                            onlyDependOnLibsWithTags: ['*'],
-                        },
-                    ],
-                },
-            ],
-            // Override or add rules here
+            '@typescript-eslint/adjacent-overload-signatures': 'error',
+            '@typescript-eslint/no-inferrable-types': 'error',
+            '@typescript-eslint/no-non-null-assertion': 'warn',
             '@typescript-eslint/consistent-type-exports': 'error',
             '@typescript-eslint/consistent-type-imports': 'error',
             '@typescript-eslint/no-unsafe-member-access': 'off',
@@ -69,56 +66,12 @@ export default [
             '@typescript-eslint/no-empty-object-type': 'off',
             '@typescript-eslint/no-empty-interface': 'off',
             '@typescript-eslint/require-await': 'off',
-            'react/no-unescaped-entities': 'off',
-            'react/prop-types': 'off',
             'prefer-const': 'off',
             '@typescript-eslint/no-unused-vars': 'off',
             '@typescript-eslint/unbound-method': 'off',
             // These rules are expensive to run..
             '@typescript-eslint/restrict-template-expressions': 'error',
             '@typescript-eslint/no-misused-promises': 'error',
-        },
-    },
-    {
-        files: ['**/*.json'],
-        rules: {
-            '@nx/dependency-checks': [
-                'error',
-                {
-                    ignoredFiles: [
-                        '{projectRoot}/eslint.config.{js,cjs,mjs}',
-                        '{projectRoot}/vite.config.{js,ts,mjs,mts}',
-                    ],
-                    ignoredDependencies: [
-                        'vite',
-                        '@react-router/dev',
-                        '@pandacss/dev',
-                        '@park-ui/panda-preset',
-                        'pandacss-preset-typography',
-                        'lru-cache',
-                        'msw',
-                        'vitest',
-                        'eslint', // RuleTester is development tooling, declared at the workspace root.
-                        'typescript-eslint', // Parser for typed date-rule regression tests, declared at the workspace root.
-                        '@testing-library/react',
-                        // Workspace libraries — Vite consumes source directly via pnpm symlinks,
-                        // so they don't need an Nx build target. The rule otherwise flags them as obsolete.
-                        '@ddd/conference-config',
-                    ],
-                },
-            ],
-        },
-        languageOptions: {
-            parser: jsonParser,
-        },
-    },
-    {
-        files: ['**/package.json'],
-        rules: {
-            '@nx/nx-plugin-checks': 'error',
-        },
-        languageOptions: {
-            parser: jsonParser,
         },
     },
     {
@@ -131,15 +84,14 @@ export default [
     },
     {
         settings: {
-            react: { version: 'detect' },
-            // eslint-plugin-jsx-a11y only recognises lowercase JSX tags
+            // eslint-plugin-jsx-a11y-x only recognises lowercase JSX tags
             // (`<div>`, `<button>`, ...) out of the box. This codebase renders
             // almost everything through PandaCSS's styled-system (`<Box>`,
             // `<Flex>`, `<Grid>`, `<Container>`, ...), which are just `<div>`s
-            // under the hood — without this mapping, jsx-a11y silently skips
+            // under the hood — without this mapping, jsx-a11y-x silently skips
             // every element written that way, including real bugs like an
             // onClick handler on a `<Box>` with no keyboard equivalent.
-            'jsx-a11y': {
+            'jsx-a11y-x': {
                 components: {
                     Box: 'div',
                     Flex: 'div',
@@ -155,7 +107,7 @@ export default [
     {
         files: ['**/*.tsx', '**/*.jsx'],
         rules: {
-            // Not part of jsx-a11y's `recommended` config, but a live,
+            // Not part of jsx-a11y-x's `recommended` config, but a live,
             // non-deprecated rule worth enforcing here: catches an
             // aria-hidden element that's still keyboard-focusable (a real
             // keyboard trap for screen reader + keyboard users).
@@ -169,11 +121,11 @@ export default [
             // suggested <output> alternative has different, form-associated
             // semantics). Left out rather than forcing those into worse
             // markup just to satisfy the rule.
-            'jsx-a11y/no-aria-hidden-on-focusable': 'error',
+            'jsx-a11y-x/no-aria-hidden-on-focusable': 'error',
         },
     },
     {
-        files: ['*.json', '**/*.js', '**/*.mjs', '**/*.jsx', '**/*.json', 'eslint.config.js'],
+        files: scriptFiles,
         ...ts.configs.disableTypeChecked,
     },
     {
