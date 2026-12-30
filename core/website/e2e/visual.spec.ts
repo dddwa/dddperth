@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures/test'
 import { FIXTURE_SPONSOR_NAME } from './fixtures/sponsors'
 import { HEADER_DATE_STATES, VISUAL_EXPECTED_DAYS_LEFT } from '@conference/e2e/settings'
 import { ROUTES, VISUAL_MASK_SELECTORS } from './routes'

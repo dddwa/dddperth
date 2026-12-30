@@ -1,10 +1,9 @@
-import { getYearConfig } from '~/lib/get-year-config.server'
-import { CACHE_CONTROL } from '~/lib/http.server'
-import { getConfSessions } from '~/lib/sessionize.server'
-import { getConferenceState, getConfig } from '~/remix-app-load-context'
-import type { Route } from './+types/app-agenda-sessions'
+import { getYearConfig } from '../../core/website/app/lib/get-year-config.server'
+import { CACHE_CONTROL } from '../../core/website/app/lib/http.server'
+import { getConfSessions } from '../../core/website/app/lib/sessionize.server'
+import { getConferenceState, type ContextReader } from '../../core/website/app/remix-app-load-context'
 
-export async function loader({ context }: Route.LoaderArgs) {
+export async function loader({ context }: { context: ContextReader }) {
     const yearConfig = getYearConfig(context, getConferenceState(context).conference.year)
 
     const sessions =
@@ -34,6 +33,6 @@ export async function loader({ context }: Route.LoaderArgs) {
     })
 }
 
-export function headers({ loaderHeaders }: Route.HeadersArgs) {
+export function headers({ loaderHeaders }: { loaderHeaders: Headers }) {
     return loaderHeaders
 }

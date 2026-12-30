@@ -32,17 +32,18 @@
     },
     "private": true,
     "devDependencies": {
-        "@eslint/js": "9.22.0",
-        "@types/node": "^26.1.2",
-        "@types/react": "^19.2.18",
-        "@types/react-dom": "^19.2.4",
-        "eslint": "9.22.0",
-        "eslint-plugin-jsx-a11y": "^6.10.2",
-        "eslint-plugin-react": "^7.37.5",
-        "globals": "^17.0.0",
-        "prettier": "^3.9.6",
+        "@eslint-react/eslint-plugin": "5.28.8",
+        "@eslint/js": "10.0.1",
+        "@playwright/test": "1.62.1",
+        "@types/node": "^26.6.6",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "eslint": "10.14.0",
+        "eslint-plugin-jsx-a11y-x": "0.2.0",
+        "globals": "^17.14.0",
+        "prettier": "^3.9.10",
         "typescript": "^6.0.3",
-        "typescript-eslint": "8.66.0"
+        "typescript-eslint": "8.72.1"
     },
-    "packageManager": "pnpm@11.24.0+sha512.bd27e345e976dcb0be0b7a1228217b049a817e21b1f355c90dbe7dc46671895a8bc1e6d06c24554505ea93ea0b45f489a27ec1bfbc8de6a9659fca0f16fa0000"
+    "packageManager": "pnpm@12.18.0"
 }

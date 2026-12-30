@@ -51,7 +51,9 @@ export function sanitiseRedirect(value: string | null | undefined): string {
  * can log in.
  */
 const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
+/** The longest address SMTP can deliver to. Public forms store what passes here, so it needs a limit. */
+const MAX_EMAIL = 254
 
 export function isValidEmail(value: string): boolean {
-    return EMAIL_RE.test(value)
+    return value.length <= MAX_EMAIL && EMAIL_RE.test(value)
 }

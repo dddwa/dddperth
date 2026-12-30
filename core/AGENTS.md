@@ -52,6 +52,7 @@ Local secrets go in the conference layer's `wrangler/.dev.vars`. It's gitignored
 
 ## Read before you touch
 
+- What the site can do, and how each feature is switched on: `docs/features.md`. Update it when you add or remove a feature, or change what personal data one stores
 - Dates, clocks, deadlines, date inputs, formatting, calendars, or tests that depend on time: `docs/date-time.md`
 - Any UI, or anything under `website/e2e/`: `docs/testing.md`
 - Deploys, secrets, environments: `docs/deploy.md`

@@ -36,4 +36,10 @@ describe('isValidEmail', () => {
         expect(isValidEmail('a b@example.com')).toBe(false)
         expect(isValidEmail('a@example.com,b@example.com')).toBe(false)
     })
+
+    it('rejects anything longer than an address can be', () => {
+        const domain = '@example.com'
+        expect(isValidEmail('a'.repeat(254 - domain.length) + domain)).toBe(true)
+        expect(isValidEmail('a'.repeat(255 - domain.length) + domain)).toBe(false)
+    })
 })

@@ -1,16 +1,18 @@
-// JSON endpoint consumed by the conference's mobile app. Only available
-// when the fork's manifest declares `mobileApp` — without it, the route
-// returns 404 (no app, no need for app config).
+// JSON endpoint the DDD Perth mobile app polls on launch. The app is
+// retired (no updates for 2026, and the website no longer links to
+// the stores), but the copies already installed still call this, so it has to
+// keep answering. To tell those users anything, post an App Announcement in
+// /admin/settings: the installed builds render those, and they'd ignore a
+// new field here.
 //
-// The URLs returned point at the fork's GitHub repo (for raw MDX content)
-// and the fork's deployed domain (for the V2 app-content endpoints). Both
-// are derived from manifest.brand so the route works for any fork.
+// The URLs returned point at the GitHub repo (for raw MDX content) and the
+// deployed domain (for the V2 /app-content endpoints next to this one), both
+// derived from manifest.brand.
 
-import { conferenceManifest } from '@conference/manifest'
-import type { YearSponsors } from '~/lib/conference-state-client-safe'
-import { CACHE_CONTROL } from '~/lib/http.server'
-import { getConferenceState } from '~/remix-app-load-context'
-import type { Route } from './+types/app-config'
+import { conferenceManifest } from '../manifest'
+import type { YearSponsors } from '../../core/website/app/lib/conference-state-client-safe'
+import { CACHE_CONTROL } from '../../core/website/app/lib/http.server'
+import { getConferenceState, type ContextReader } from '../../core/website/app/remix-app-load-context'
 
 interface AppConfig {
     conferenceDate: string | null
@@ -26,19 +28,7 @@ interface AppConfig {
     }
 }
 
-export function loader({ context }: Route.LoaderArgs) {
-    const mobileApp = conferenceManifest.mobileApp
-    if (!mobileApp) {
-        throw new Response('Not Found', { status: 404, statusText: 'Not Found' })
-    }
-    // NOTE: a *retired* app deliberately still gets a config response, and
-    // exactly the same one as a maintained app. The copies installed on
-    // people's phones poll this endpoint on launch, and 404ing it breaks
-    // them rather than retiring them. /app is where the advertising stops.
-    // To actually tell those users something, post an announcement in
-    // /admin/settings — the installed builds already render those, which a
-    // new field here would not.
-
+export function loader({ context }: { context: ContextReader }) {
     const { githubOrg, domain } = conferenceManifest.brand
     // The fork's repo name is conventionally its slug; we approximate with
     // the domain's first label (dddperth.com -> dddperth). A more precise

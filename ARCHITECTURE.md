@@ -18,13 +18,14 @@ Everything under `conference/`. Core never edits it, so a `/core-pull` won't tou
 
 ```
 conference/
-  manifest.ts              runtime manifest: public, socials, brand, conferences, mobileApp
+  manifest.ts              runtime manifest: public, socials, brand, conferences
   build-manifest.ts        build manifest: theme refs, content paths, brand assets, deployment names
   brand/                   DDD PERTH wordmark + three hero Ds (SVG)
   config/                  public.ts, socials.ts, years-index.ts, years/, venues/
   content/                 pages/ (15+ MDX), blog/ (posts + authors.yml)
   public/                  static assets (sponsor logos, team photos) overlaid onto the site root
   theme/                   perth.theme.ts + perth-light.theme.ts + index.ts
+  routes/                  routes only we have: the retired mobile app's endpoints
   wrangler/                local.jsonc, staging.jsonc, production.jsonc
   e2e/                     settings.ts (suite dates) + __screenshots__/ (visual baselines)
 ```
@@ -45,28 +46,17 @@ upstream and find nothing:
     `publicDir` is optional in the type, and `ddd-core`'s own `ConferenceBuildManifest` documentation doesn't mention
     it — if you're reading core's copy of this doc, that field is simply absent there.
 
-- **DDD Perth's mobile app.** The app is retired for 2026 (`manifest.mobileApp.retired`). The shared behaviour is
-  documented upstream; what's fork-specific is that we still have an app in the stores at all, and that the copy
-  people see comes from App Announcements in `/admin/settings`, not from config. See
-  [Mobile app](#mobile-app) below.
+- **DDD Perth's mobile app.** Retired, but installed copies still call our endpoints. See [Mobile app](#mobile-app) below.
 
 ## Mobile app
 
-`manifest.mobileApp` either exists (the `/app` download page renders and `/app-config` serves) or is absent (both
-404). No fallback rendering — pointing visitors at a non-existent app is worse than no link at all.
+The app is retired: no updates since 2026, and the website no longer links to the stores. The copies already on
+people's phones still poll `/app-config`, `/app-content/*`, `/app-announcements` and `/app-agenda-*`, so those have to
+keep answering. Core has no mobile app support, so they live in `conference/routes/`. **Don't delete them**, or change
+the shape of what they return: the installed builds can't be updated.
 
-Retiring is a third state, and it splits those two routes apart. Once we stop maintaining the app there are still
-copies installed on people's phones polling `/app-config` on launch, so 404ing that endpoint breaks them rather
-than retiring them. `mobileApp.retired` keeps the store URLs in the manifest (the endpoint needs the rest of the
-block) while `/app` starts 404ing like a fork with no app at all. **`/app-config` is untouched — a retired app
-receives a byte-identical payload, which a test asserts.** Don't retire an app by deleting `mobileApp`; that takes
-the installed copies down with it.
-
-**`retired` is deliberately a bare flag, not a place for banner copy.** Telling a retired app's remaining users
-something is what `/app-announcements` already does — editable at `/admin/settings`, stored in D1, and,
-decisively, _already understood by the installed builds_. A new config field would only reach a build shipped
-after it was added, which for an app nobody is rebuilding is nobody. Note the announcement slot is a single
-current message per year, so a standing retirement notice and a day-of update compete for it.
+To tell those users something, post an App Announcement in `/admin/settings`. The installed builds already show those.
+There's one current message per year, so a standing retirement notice and an on-the-day update compete for it.
 
 ## Fork-content extension points
 
