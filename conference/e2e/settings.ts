@@ -34,12 +34,15 @@ export const VISUAL_EXPECTED_DAYS_LEFT = 117
  * One date inside each window that changes the header's contents, for the
  * horizontal-overflow sweep. Date-only, like `VISUAL_DATE`. Leave out a state
  * your conference never reaches.
+ *
+ * Give a state an `expectedCta`, the header link it should show, and
+ * `date-states.spec.ts` also scans the home page for accessibility on that date.
  */
-export const HEADER_DATE_STATES: Array<{ name: string; date: string }> = [
+export const HEADER_DATE_STATES: Array<{ name: string; date: string; expectedCta?: RegExp }> = [
     // CFP open and the first ticket release on sale: both header CTAs, the widest state.
-    { name: 'CFP open, tickets on sale', date: VISUAL_DATE },
-    { name: 'talk voting open', date: '2026-07-15' },
-    { name: 'agenda published', date: '2026-09-01' },
+    { name: 'CFP open, tickets on sale', date: VISUAL_DATE, expectedCta: /propose a talk/i },
+    { name: 'talk voting open', date: '2026-07-15', expectedCta: /vote/i },
+    { name: 'agenda published', date: '2026-09-01', expectedCta: /buy tickets/i },
     // Venue replaces About in the nav for the week before the conference.
     { name: 'conference week', date: '2026-09-28' },
     { name: 'conference day', date: '2026-10-03' },

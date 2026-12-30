@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { HEADER_DATE_STATES } from '@conference/e2e/settings'
 import { expect, test } from './fixtures/test'
 import { DATE_DEPENDENT_ROUTES } from './routes'
 
@@ -43,16 +44,15 @@ interface DateState {
 }
 
 /**
- * **Fork-owned.** Core owns the states; a conference owns when they happen,
- * so each date must fall inside that conference's own window. An empty list
- * — `conference-stub`'s current year configures no CFP, voting or
- * agenda-published window — means these tests skip rather than fail.
+ * Core owns the states; a conference owns when they happen, so they come from
+ * its `e2e/settings.ts`. Only states that name a CTA are scanned here. With
+ * none, as in `conference-stub`, these tests skip rather than fail.
+ *
+ * Annotated here because `expectedCta` is optional, and a conference that
+ * predates it has no such property in its own type.
  */
-const STATES: DateState[] = [
-    { name: 'call for papers open', date: '2026-05-15T10:00:00', expectedCta: /propose a talk/i },
-    { name: 'talk voting open', date: '2026-07-15T10:00:00', expectedCta: /vote/i },
-    { name: 'agenda published', date: '2026-09-01T10:00:00', expectedCta: /buy tickets/i },
-]
+const headerStates: Array<Omit<DateState, 'expectedCta'> & { expectedCta?: RegExp }> = HEADER_DATE_STATES
+const STATES = headerStates.filter((state): state is DateState => state.expectedCta !== undefined)
 
 test.skip(STATES.length === 0, 'the current conference configures no date-driven states')
 for (const state of STATES) {
