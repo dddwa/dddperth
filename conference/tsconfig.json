@@ -1,6 +1,7 @@
 {
     "include": ["**/*.ts", "manifest.ts"],
-    "exclude": ["node_modules", "wrangler"],
+    // routes/ is checked with the website, whose types it uses.
+    "exclude": ["node_modules", "wrangler", "routes"],
     "compilerOptions": {
         "lib": ["ES2022"],
         "module": "ESNext",
