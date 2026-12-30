@@ -33,7 +33,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     const tokenExpiry = tokenExpiresAt
         ? {
               expiresOn: new Date(tokenExpiresAt).toISOString().slice(0, 10),
-              // eslint-disable-next-line dates/use-date-time-provider -- External token expiry must follow real time, independently of conference overrides.
+              // oxlint-disable-next-line dates/use-date-time-provider -- External token expiry must follow real time, independently of conference overrides.
               daysLeft: Math.ceil((tokenExpiresAt - Date.now()) / (24 * 60 * 60 * 1000)),
           }
         : null

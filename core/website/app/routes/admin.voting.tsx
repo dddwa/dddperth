@@ -95,7 +95,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
         // offer it for resume once it stops looking actively driven, and once
         // it's been dead for long enough stop letting it disable Start.
         const runningRun = mappedRuns.find((run) => run.status === 'running')
-        // eslint-disable-next-line dates/use-date-time-provider -- Worker heartbeat staleness must follow real time, independently of conference overrides.
+        // oxlint-disable-next-line dates/use-date-time-provider -- Worker heartbeat staleness must follow real time, independently of conference overrides.
         const msSinceUpdate = runningRun ? Date.now() - new Date(runningRun.lastUpdatedAt).getTime() : 0
 
         validationRuns = {

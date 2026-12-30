@@ -92,9 +92,11 @@ For manual date-gated checks use `/admin/settings`, rather than editing config d
 
 Lint enforces these rules in application code and conference configuration (both forks and standalone core):
 
-- `dates/use-conference-date-time`: config dates must be constructed in getters or functions after initialization; import Temporal through the date module; direct polyfill imports and global Temporal access bypass the shared runtime seam. Luxon is forbidden.
 - `dates/use-date-time-provider`: obtain now from the request provider; operational reads need a narrow documented exception.
 - `dates/no-native-date-calendar`: Temporal handles calendar arithmetic and component-based constructors such as `new Date(year, month, day)`; native Date formatters require an explicit timezone.
 - `dates/no-temporal-coercion`: typed checks reject implicit Temporal arithmetic and ordering, including compound assignments, increment/decrement, and bitwise operators. Explicit string formatting and epoch arithmetic remain valid.
+- `no-restricted-globals` and `no-restricted-imports`: import `Temporal` from the date module. The bare global is missing in some browsers, and importing the polyfill ships it to all of them.
+
+The `dates/` rules are in `lint-rules/date-time.mjs`. Oxlint gives plugins no type information, so `lint-rules/types.mjs` asks TypeScript for it.
 
 Tests may construct independent clocks and zones. Choosing a calendar date, wall time, instant, or operational timestamp requires intent, so lint does not automatically rewrite dates. Boundary semantics also need behaviour tests.

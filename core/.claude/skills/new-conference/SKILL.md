@@ -27,9 +27,8 @@ A fork's layout:
     theme/              <slug>.theme.ts + <slug>-light.theme.ts + index.ts
     wrangler/           local.jsonc, staging.jsonc, production.jsonc
     e2e/                suite dates + visual baselines
-  package.json          core's script names; eslint + typescript only
+  package.json          core's script names; typescript only
   pnpm-workspace.yaml   core, core/website, core/libs/*, conference
-  eslint.config.mjs     re-exports core's
   .nvmrc                26
   .claude/skills/       core-pull, core-push, new-conference: symlinks into
                         core/.claude/skills/, so each pull updates them
@@ -176,9 +175,8 @@ Then apply user choices:
 Core finds `conference/` by itself, so there is nothing to change inside `core/`.
 
 ```bash
-cp core/.npmrc core/.prettierrc core/.prettierignore core/.editorconfig core/.gitignore .
+cp core/.npmrc core/.oxfmtrc.json core/.editorconfig core/.gitignore .
 echo 26 > .nvmrc
-echo "export { default } from './core/eslint.config.mjs'" > eslint.config.mjs
 
 mkdir -p .claude/skills .github/workflows
 for s in core-pull core-push new-conference; do
@@ -193,9 +191,10 @@ The skills are **symlinks, not copies**, so the pull that changes how pulls work
 
 - set `name` to the slug
 - keep `packageManager` and the scripts, with `core/scripts/` in place of `scripts/`
-- change `lint` and `typecheck` to `pnpm -r --filter '!ddd-core' run <name>`. `core` is a workspace package here, and without the filter its own `lint` script calls itself forever.
+- change `typecheck` to `pnpm -r --filter '!ddd-core' run typecheck`. `core` is a workspace package here, and without the filter its own script calls itself forever.
+- change `format` to `core/node_modules/.bin/oxfmt -c core/.oxfmtrc.json conference`, so it leaves `core/` alone
 - add `"core:status": "node core/scripts/core-status.mjs"`
-- cut `devDependencies` down to `eslint` and `typescript`, which `conference/` uses. Core's packages declare everything else.
+- cut `devDependencies` down to `typescript`, which `conference/` uses. Core's packages declare everything else.
 
 **`pnpm-workspace.yaml`** — copy core's, and replace `packages`:
 

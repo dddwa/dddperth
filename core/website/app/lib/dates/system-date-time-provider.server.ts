@@ -4,11 +4,11 @@ import type { DateTimeProvider } from './date-time-provider.server'
 
 export class SystemDateTimeProvider implements DateTimeProvider {
     nowDate(): Temporal.ZonedDateTime {
-        // eslint-disable-next-line dates/use-date-time-provider -- The system provider is the real clock behind request overrides.
+        // oxlint-disable-next-line dates/use-date-time-provider -- The system provider is the real clock behind request overrides.
         return Temporal.Now.zonedDateTimeISO(conferenceManifest.public.timezone)
     }
     now() {
-        // eslint-disable-next-line dates/use-date-time-provider -- The system provider is the real clock behind request overrides.
+        // oxlint-disable-next-line dates/use-date-time-provider -- The system provider is the real clock behind request overrides.
         return Temporal.Now.instant().epochMilliseconds
     }
 

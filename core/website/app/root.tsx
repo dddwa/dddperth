@@ -1,7 +1,7 @@
 import type { LinksFunction } from 'react-router'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData } from 'react-router'
 
-import { useRef } from 'react'
+import { useState } from 'react'
 import { requireUser } from '~/lib/auth.server'
 import type { Theme } from '~/lib/theme.server'
 import { readThemeCookie } from '~/lib/theme.server'
@@ -71,8 +71,7 @@ export default function App() {
     // navigation that re-ran the root loader with a stale __theme cookie (the
     // toggle POSTs it fire-and-forget, so concurrent navigations race the write)
     // would let React reconcile the user's choice back to the cookie value.
-    const themeRef = useRef<Theme>(data?.theme ?? 'dark')
-    const theme = themeRef.current
+    const [theme] = useState<Theme>(data?.theme ?? 'dark')
     return (
         // suppressHydrationWarning: the pre-paint script may rewrite
         // `className`/`data-theme` after a cached HTML response is served with

@@ -376,7 +376,7 @@ export function createJiraClient(args: {
     // would be stripped and every call would 404.
     const joinUrl = (path: string) => `${baseUrl.replace(/\/$/, '')}${path}`
 
-    async function jiraFetch(path: string, init?: RequestInit): Promise<Response> {
+    async function jiraFetch(path: string, init?: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> }): Promise<Response> {
         const response = await fetch(joinUrl(path), {
             ...init,
             headers: {

@@ -117,7 +117,7 @@ function escapeXml(text: string): string {
             // Control characters other than tab/newline/CR are illegal in XML
             // 1.0, and one stray character from a pasted form answer would
             // make Excel report the whole file as corrupt.
-            // eslint-disable-next-line no-control-regex
+            // oxlint-disable-next-line no-control-regex
             .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')

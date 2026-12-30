@@ -38,7 +38,7 @@ function toEvent(row: EventRow): ConferenceEvent {
 }
 
 function nowSeconds() {
-    // eslint-disable-next-line dates/use-date-time-provider -- Operational expiry, locks, and persisted audit records must follow real time.
+    // oxlint-disable-next-line dates/use-date-time-provider -- Operational expiry, locks, and persisted audit records must follow real time.
     return Math.floor(Date.now() / 1000)
 }
 
