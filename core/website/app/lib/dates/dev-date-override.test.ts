@@ -42,12 +42,9 @@ const DEV_ONLY_MARKERS = [
  * — Vite statically replacing `import.meta.env.MODE` with `"production"` and
  * dead-code-eliminating the branch — needs to be *tested*, not assumed.
  *
- * The production build is supplied by nx — the `test` target `dependsOn`
- * `build`, and takes that build's output as an input, so a stale `build/` can
- * neither be greped by mistake nor serve a cached pass. (Building inside the
- * test instead cost ~5s on every unit-test run; checking `existsSync` first,
- * as an earlier version did, could grep output from an entirely different
- * commit and report a false pass.) This asserts the cookie name appears
+ * `pnpm test` builds first, so the output is always this commit's. A bare
+ * `pnpm test:unit` greps whatever `build/` holds, which can be stale and
+ * report a false pass: only use it straight after `pnpm build`, as CI does. This asserts the cookie name appears
  * nowhere in that output. If someone later refactors the guard
  * into something Vite can't statically evaluate — a runtime `env` lookup, a
  * helper function, a ternary on a variable — this fails.
@@ -68,8 +65,8 @@ describe('dev-only seams are absent from production builds', () => {
         const files = collectFiles(buildDir).filter((f) => f.endsWith('.js'))
         expect(
             files.length,
-            'no built JS found. This test greps the production build, which is supplied by ' +
-                'nx (`test` dependsOn `build`) — run it via `nx test website`, not bare `vitest run`.',
+            'no built JS found. This test greps the production build, which ' +
+                '`pnpm test` makes first. Run that, not a bare `vitest run`.',
         ).toBeGreaterThan(0)
 
         const offenders = files.filter((file) => readFileSync(file, 'utf8').includes(value))

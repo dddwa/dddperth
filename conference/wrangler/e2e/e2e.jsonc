@@ -26,7 +26,7 @@
     // target in `manifest-d1-migrate.mjs`, a new `e2e` key in every fork's
     // build-manifest `d1DatabaseName`, and a CI step to migrate it: a change to
     // the cross-fork manifest contract, to isolate rows nobody reads. The
-    // existing `nx d1-migrate-local` covers this database in CI and locally.
+    // existing `d1-migrate-local` covers this database in CI and locally.
     "d1_databases": [
         {
             "binding": "DB",

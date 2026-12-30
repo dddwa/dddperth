@@ -1,37 +1,19 @@
+import type { ConferenceBuildManifest } from '@ddd/conference-config'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import { reactRouter } from '@react-router/dev/vite'
-import fs from 'node:fs'
 import path from 'node:path'
 import svgr from 'vite-plugin-svgr'
 import { defineConfig } from 'vite'
 import { conferenceBrandPlugin } from './vite-plugins/conference-brand.ts'
 import { conferencePublicPlugin } from './vite-plugins/conference-public.ts'
 import { mdxBundlesPlugin } from './vite-plugins/mdx-bundles.ts'
-// Vite's config loader uses native Node ESM — it doesn't honour the
-// @conference/* tsconfig path alias the rest of the app uses. Use a
-// relative import here. Fork override: points at the fork's
-// /conference/build-manifest (two levels up from core/website/).
-// ddd-core standalone uses ../conference-stub/build-manifest.
-// eslint-disable-next-line @nx/enforce-module-boundaries -- relative path required at vite config load time
-import { conferenceBuildManifest } from '../../conference/build-manifest.ts'
+import { conferenceDir, workspaceRoot } from './scripts/conference-dir.ts'
 
-
-/**
- * Directory holding the wrangler configs, which differs by layout: a fork
- * puts this project at `core/website/` with its own `conference/` two levels
- * up, while `ddd-core` standalone runs from `website/` against
- * `conference-stub/` one level up. Resolved by looking rather than assuming,
- * so both shapes work from the same file.
- */
-const wranglerDir = [
-    path.resolve(import.meta.dirname, '..', '..', 'conference', 'wrangler'),
-    path.resolve(import.meta.dirname, '..', 'conference-stub', 'wrangler'),
-].find((dir) => fs.existsSync(dir))
-
-if (!wranglerDir) {
-    throw new Error(
-        'No wrangler config directory found — expected ../../conference/wrangler (fork) or ../conference-stub/wrangler (ddd-core standalone).',
-    )
+// Imported at runtime rather than statically because its location depends on
+// the layout, and Vite's config loader doesn't honour the @conference/* alias.
+// Vite therefore doesn't watch it: restart the dev server after editing it.
+const { conferenceBuildManifest } = (await import(path.join(conferenceDir, 'build-manifest.ts'))) as {
+    conferenceBuildManifest: ConferenceBuildManifest
 }
 
 /**
@@ -120,19 +102,12 @@ export default defineConfig({
             ? { allowedHosts: process.env.VITE_EXTRA_ALLOWED_HOSTS.split(',').map((h) => h.trim()) }
             : {}),
         fs: {
-            // Vite's root is core/website/ in a fork (or website/ in ddd-core
-            // standalone). @conference/* aliases point outside that root, so
-            // widen the allow-list to the repo root so cross-layer content
-            // imports via ?raw / fs aren't denied. Two ".." from core/website/
-            // reach the fork root; the standalone upstream uses one "..".
-            allow: [path.resolve(import.meta.dirname, '..', '..')],
+            // The conference layer sits outside Vite's root, so without this the
+            // dev server refuses to read its content.
+            allow: [workspaceRoot],
         },
     },
     plugins: [
-        // wrangler config lives in /conference/wrangler/ for forks (two
-        // levels up from core/website/). ddd-core standalone uses
-        // /conference-stub/wrangler/.
-        //
         // `WRANGLER_CONFIG` overrides which config in that directory is used.
         // The e2e and visual suites set it to `e2e.jsonc`, which has its own
         // `.dev.vars.e2e` pointing Sessionize at the committed fixtures. That
@@ -142,7 +117,7 @@ export default defineConfig({
         // and a test server can run side by side.
         cloudflare({
             viteEnvironment: { name: 'ssr' },
-            configPath: path.join(wranglerDir, process.env.WRANGLER_CONFIG ?? 'local.jsonc'),
+            configPath: path.join(conferenceDir, 'wrangler', process.env.WRANGLER_CONFIG ?? 'local.jsonc'),
         }),
         reactRouter(),
         mdxBundlesPlugin({

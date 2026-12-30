@@ -7,14 +7,14 @@
     "tasks": [
         {
             "type": "typescript",
-            "tsconfig": "tsconfig.json",
+            "tsconfig": "core/website/tsconfig.json",
             "option": "watch",
             "problemMatcher": ["$tsc-watch"],
             "group": {
                 "isDefault": true,
                 "kind": "build"
             },
-            "label": "tsc: watch - tsconfig.json",
+            "label": "tsc: watch - core/website/tsconfig.json",
             "isBackground": true
         },
 
@@ -30,7 +30,7 @@
         {
             "label": "Dev: apply D1 migrations (local)",
             "type": "shell",
-            "command": "pnpm nx d1-migrate-local website",
+            "command": "pnpm d1-migrate-local",
             "problemMatcher": []
         },
 
@@ -51,7 +51,7 @@
         {
             "label": "Check: typecheck",
             "type": "shell",
-            "command": "pnpm nx typecheck website",
+            "command": "pnpm typecheck",
             "problemMatcher": ["$tsc"]
         },
         {
@@ -64,7 +64,7 @@
         {
             "label": "Check: a11y e2e suite",
             "type": "shell",
-            "command": "pnpm nx e2e website",
+            "command": "pnpm e2e",
             "group": "test",
             "problemMatcher": []
         },

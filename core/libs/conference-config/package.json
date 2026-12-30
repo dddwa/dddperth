@@ -6,6 +6,10 @@
     "exports": {
         ".": "./src/index.ts"
     },
+    "scripts": {
+        "lint": "eslint .",
+        "typecheck": "tsc --noEmit"
+    },
     "dependencies": {
         "temporal-polyfill": "1.0.6",
         "zod": "^4.4.3"

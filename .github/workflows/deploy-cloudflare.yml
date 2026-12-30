@@ -53,16 +53,16 @@ jobs:
               run: pnpm run setup
 
             - name: Type check
-              run: pnpm tsc -b
+              run: pnpm typecheck
 
             - name: Lint
-              run: pnpm nx run-many --target=lint --all
+              run: pnpm lint
 
             - name: Build
-              run: pnpm nx build website
+              run: pnpm build
 
             - name: Apply D1 migrations (production)
-              run: pnpm nx d1-migrate-production website
+              run: pnpm d1-migrate-production
 
             - name: Deploy
-              run: pnpm nx deploy-production website
+              run: pnpm release-production

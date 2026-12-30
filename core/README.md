@@ -9,7 +9,7 @@ Real conferences live in **fork repos** (e.g. `dddwa/dddperth`) that embed this 
 ```bash
 corepack enable pnpm
 pnpm i
-pnpm nx d1-migrate-local website
+pnpm d1-migrate-local
 pnpm start
 ```
 
@@ -34,6 +34,8 @@ From inside a fork repo:
 /core-push    # send a change made in the fork's core/ up to ddd-core
 ```
 
+`pnpm core:status` shows what's waiting in each direction.
+
 A change is normally built in a fork (where it can be run against real content),
 pushed upstream with `/core-push`, then picked up by every other fork with
 `/core-pull`. See `.claude/skills/core-pull/SKILL.md` and
@@ -41,17 +43,17 @@ pushed upstream with `/core-push`, then picked up by every other fork with
 
 ## Stack
 
-- **React Router v7** with SSR
+- **React Router v8** with SSR
 - **Cloudflare Workers** for hosting
 - **Cloudflare D1** (SQLite) for voting + auth
 - **PandaCSS + Park UI** for styling
-- **Nx** for the monorepo
+- **pnpm workspaces** for the monorepo
 - **Vite** for dev + build
 - **TypeScript** throughout
 
 ## Local environment variables
 
-Create `website/.dev.vars` for local development. Minimum to boot:
+Create `conference-stub/wrangler/.dev.vars` for local development (`conference/wrangler/.dev.vars` in a fork). Minimum to boot:
 
 ```ini
 SESSION_SECRET=local-dev-secret
@@ -69,16 +71,19 @@ pnpm wrangler d1 execute devconf-example-voting-local --local --command \
 
 (In a fork, the database name will match what the fork's `conference/wrangler/local.jsonc` declares.)
 
-## Nx commands
+## Commands
 
 ```bash
-pnpm nx dev website                # Dev server
-pnpm nx build website              # Production build
-pnpm nx lint website               # Lint
-pnpm nx d1-migrate-local website   # Apply D1 migrations locally
-pnpm nx parkui website add <name>  # Add a Park UI component
-nx graph                           # Workspace dependency graph
+pnpm start              # Dev server
+pnpm build              # Production build
+pnpm lint
+pnpm typecheck
+pnpm test               # Build, then unit tests
+pnpm d1-migrate-local   # Apply D1 migrations locally
+pnpm parkui add <name>  # Add a Park UI component
 ```
+
+[`AGENTS.md`](./AGENTS.md) has the full list and the conventions, for people as much as for agents.
 
 The generator downloads `@park-ui/cli@1.0.1` on demand; it is not installed with the workspace dependencies.
 

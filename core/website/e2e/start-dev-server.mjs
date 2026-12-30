@@ -28,8 +28,8 @@
  */
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { conferenceDir, websiteDir, workspaceRoot } from '../scripts/conference-dir.ts'
 import { startSessionizeFixtureServer, SESSIONIZE_FIXTURE_PORT } from './fixtures/sessionize-server.ts'
 
 /**
@@ -42,28 +42,8 @@ import { startSessionizeFixtureServer, SESSIONIZE_FIXTURE_PORT } from './fixture
  */
 const FIXTURE_ENDPOINT_YEARS = ['2025', '2026']
 
-const here = dirname(fileURLToPath(import.meta.url))
-const websiteDir = join(here, '..')
-
-/**
- * Own directory => own .dev.vars. Never the developer's.
- *
- * A fork runs this from `core/website/` against `conference/` two levels up;
- * `ddd-core` standalone runs from `website/` against `conference-stub/` one
- * level up. Resolved by looking, so the suite works in either layout.
- */
-const e2eWranglerDir = [
-    join(websiteDir, '..', '..', 'conference', 'wrangler', 'e2e'),
-    join(websiteDir, '..', 'conference-stub', 'wrangler', 'e2e'),
-].find((dir) => existsSync(join(dir, '..')))
-
-if (!e2eWranglerDir) {
-    console.error(
-        '[e2e] No wrangler directory found. Expected ../../conference/wrangler (fork) or ' +
-            '../conference-stub/wrangler (ddd-core standalone), relative to the website project.',
-    )
-    process.exit(1)
-}
+/** Own directory => own .dev.vars. Never the developer's. */
+const e2eWranglerDir = join(conferenceDir, 'wrangler', 'e2e')
 
 const e2eDevVarsPath = join(e2eWranglerDir, '.dev.vars')
 
@@ -126,9 +106,7 @@ console.log(`[e2e] dev server on :${port} using ${join(e2eWranglerDir, 'e2e.json
 // both rather than assuming a layout.
 const viteBin = [
     join(websiteDir, 'node_modules', '.bin', 'vite'),
-    // Workspace root: one level up in ddd-core standalone, two in a fork.
-    join(websiteDir, '..', 'node_modules', '.bin', 'vite'),
-    join(websiteDir, '..', '..', 'node_modules', '.bin', 'vite'),
+    join(workspaceRoot, 'node_modules', '.bin', 'vite'),
 ].find((candidate) => existsSync(candidate))
 
 if (!viteBin) {

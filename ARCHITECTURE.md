@@ -26,10 +26,11 @@ conference/
   public/                  static assets (sponsor logos, team photos) overlaid onto the site root
   theme/                   perth.theme.ts + perth-light.theme.ts + index.ts
   wrangler/                local.jsonc, staging.jsonc, production.jsonc
+  e2e/                     settings.ts (suite dates) + __screenshots__/ (visual baselines)
 ```
 
-`core/` is the git subtree from ddd-core and is **never edited directly** — see the upstream doc for how changes
-flow back via `/core-push`.
+`core/` is the git subtree from ddd-core. Edit it here when a change suits any conference, then take it upstream with
+`/core-push`. `pnpm core:status` shows what hasn't gone up yet.
 
 ## Where this fork diverges from core
 
@@ -88,11 +89,11 @@ components.
 ## Wrangler
 
 Three jsonc files live in `conference/wrangler/`. All paths inside are relative to the wrangler file's location
-(e.g. `main: "../../core/website/workers/app.ts"`). The Nx `deploy` / `dev` targets pass
-`-c .../wrangler/<env>.jsonc` to wrangler.
+(e.g. `main: "../../core/website/workers/app.ts"`). The deploy and D1 scripts pick the
+file for each environment.
 
 D1 database names are duplicated between the wrangler files and `build-manifest.ts` `deployment.d1DatabaseName`.
-The duplication is intentional — wrangler needs the names statically in JSON, and the Nx D1 migration scripts read
+The duplication is intentional — wrangler needs the names statically in JSON, and the D1 migration scripts read
 them from the manifest. **If you edit one by hand, change both.**
 
 ## Skills
@@ -101,8 +102,7 @@ Three skills live in `.claude/skills/`:
 
 - `/new-conference` — scaffolds a new sibling fork repo with `core/` as a git subtree.
 - `/core-pull` — pulls latest ddd-core into this fork via `git subtree pull` and verifies the build.
-- `/core-push` — upstreams a change made in this fork's `core/` back into ddd-core as a curated PR, leaving
-  fork-local divergence behind.
+- `/core-push` — upstreams a change made in this fork's `core/` back into ddd-core as a curated PR.
 
 `/core-push` and `/core-pull` are a pair: work is built in a fork, pushed up, then pulled down by the other forks.
 
