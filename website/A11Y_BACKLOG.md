@@ -120,7 +120,7 @@ the automated e2e suite in this pass.
 ## Admin (`/admin/*`)
 
 Explicitly deprioritised per the task's stated ordering (internal-facing, lower traffic, lower risk). Not covered
-by the automated e2e suite in this pass — axe scans and the eslint `jsx-a11y` component mapping (`Box`/`Flex`/
+by the automated e2e suite in this pass — axe scans and the oxlint `jsx-a11y` component mapping (`Box`/`Flex`/
 `Grid` → native elements) still apply to admin code since they're workspace-wide, but no admin routes were manually
 reviewed beyond a structural skim (`admin.tsx`'s layout already has a `<nav>` + `<main>`, which is good).
 

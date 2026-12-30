@@ -1,6 +1,0 @@
-# Add files here to ignore them from prettier formatting
-/dist
-/coverage
-build
-styled-system
-.react-router

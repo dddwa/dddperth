@@ -304,7 +304,7 @@ function SponsorGroup({
 
     if (logoSponsors.every((g) => g.sponsors.length === 0) && cardSponsors.length === 0) return null
 
-    let zIndex = logoSponsors.reduce((sum, g) => sum + g.sponsors.length, 0)
+    const logos = logoSponsors.flatMap(({ category, sponsors }) => sponsors.map((sponsor) => ({ category, sponsor })))
 
     return (
         <Flex
@@ -318,22 +318,16 @@ function SponsorGroup({
             <styled.h3 marginBottom="3" fontSize="2xl" textAlign="center" color="text.secondary">
                 {title}
             </styled.h3>
-            {logoSponsors.some((g) => g.sponsors.length > 0) ? (
+            {logos.length > 0 ? (
                 <Flex flexWrap="wrap" alignItems="center" p="6">
-                    {logoSponsors.map((group) =>
-                        group.sponsors.map((sponsor) => {
-                            const sponsorElement = (
-                                <SponsorComponent
-                                    key={sponsor.name}
-                                    sponsor={sponsor}
-                                    category={group.category}
-                                    zIndex={zIndex}
-                                />
-                            )
-                            zIndex -= 1
-                            return sponsorElement
-                        }),
-                    )}
+                    {logos.map(({ sponsor, category }, index) => (
+                        <SponsorComponent
+                            key={`${category}-${sponsor.name}`}
+                            sponsor={sponsor}
+                            category={category}
+                            zIndex={logos.length - index}
+                        />
+                    ))}
                 </Flex>
             ) : null}
             {cardSponsors.length > 0 ? (

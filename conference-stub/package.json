@@ -4,13 +4,12 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "lint": "eslint .",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "@ddd/conference-config": "workspace:*"
     },
     "devDependencies": {
-        "@types/node": "^26.6.6"
+        "@types/node": "^26.6.12"
     }
 }

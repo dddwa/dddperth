@@ -79,7 +79,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
             opensAt: formatWhen(competition.opens),
             closesAt: formatWhen(competition.closes),
             // Rendered into the form for the minimum-fill-time check, so the page can't be cached.
-            // eslint-disable-next-line dates/use-date-time-provider -- Anti-spam timing must follow real elapsed time, independently of conference overrides.
+            // oxlint-disable-next-line dates/use-date-time-provider -- Anti-spam timing must follow real elapsed time, independently of conference overrides.
             startedAt: Date.now(),
         },
         { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': NO_INDEX } },
@@ -97,7 +97,7 @@ export async function action({ params, request, context }: Route.ActionArgs) {
     }
 
     const formData = await request.formData()
-    // eslint-disable-next-line dates/use-date-time-provider -- Anti-spam timing must follow real elapsed time, independently of conference overrides.
+    // oxlint-disable-next-line dates/use-date-time-provider -- Anti-spam timing must follow real elapsed time, independently of conference overrides.
     if (looksLikeSpam(formData, Date.now())) return data({ ok: true as const }, { headers })
 
     const parsed = parseFormData(competitionEntrySchema, formData)

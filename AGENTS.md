@@ -14,7 +14,7 @@ The same names work here and at the root of any fork.
 pnpm i && pnpm d1-migrate-local   # first-time setup
 pnpm start                        # dev server, http://localhost:3800
 pnpm build
-pnpm lint
+pnpm lint                         # oxlint, type-aware
 pnpm typecheck                    # needs `pnpm run setup` (or a build) once first
 pnpm test                         # builds, then runs the unit tests
 pnpm test:unit <pattern>          # unit tests alone, against the last build
@@ -67,7 +67,7 @@ To see a date-gated feature (voting, CFP, tickets, agenda), use "Set Override" a
 
 All UI must meet **WCAG 2.1 AA**, including hover and focus states. That covers existing code you touch, not only new code. Lint and `pnpm e2e` catch part of it; `docs/testing.md` says which part.
 
-When you add a styled-system primitive that wraps a meaningful native element, add it to the `components` map in `website/eslint.config.mjs`. Without that, the a11y lint rules silently skip it.
+When you add a styled-system primitive that wraps a meaningful native element, add it to the `components` map in `.oxlintrc.json`. Without that, the a11y lint rules silently skip it.
 
 ## Styling
 

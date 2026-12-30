@@ -181,7 +181,7 @@ export function meta(args: Route.MetaArgs) {
         { name: 'twitter:image', content: socialImageUrl },
         { name: 'robots', content: 'index, follow' },
         { name: 'canonical', content: canonicalUrl },
-        // eslint-disable-next-line dates/use-date-time-provider -- Publication metadata uses real time, independently of conference overrides.
+        // oxlint-disable-next-line dates/use-date-time-provider -- Publication metadata uses real time, independently of conference overrides.
         { name: 'article:published_time', content: new Date().toISOString() },
     ]
 }

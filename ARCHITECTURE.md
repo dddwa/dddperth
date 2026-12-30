@@ -46,7 +46,6 @@ ddd-core/                    ← shared layer (its own repo)
     e2e/                     settings.ts (dates) + __screenshots__/ (visual baselines)
   package.json               the same script names as core's, plus the fork's own
   pnpm-workspace.yaml        core, core/website, core/libs/*, conference
-  eslint.config.mjs          re-exports core/eslint.config.mjs
   AGENTS.md                  imports core/AGENTS.md, then adds what's specific to the fork
   .claude/skills/            symlinks into core/.claude/skills/
 ```

@@ -1,4 +1,6 @@
 // Local rules shared by the standalone core and conference forks.
+import { typesOf } from './types.mjs'
+
 const guide = 'See core/docs/date-time.md (docs/date-time.md in standalone core).'
 
 function property(node) {
@@ -25,21 +27,7 @@ function globalDate(context, node) {
 }
 
 // Resolve the binding, rather than spelling: handles import aliases and avoids
-// reporting parameters/local variables which happen to be named DateTime.
-function luxonDateTime(context, node) {
-    if (node?.type === 'Identifier') {
-        return variable(context, node)?.defs.some((def) =>
-            def.type === 'ImportBinding' && def.parent.source.value === 'luxon' &&
-            def.node.type === 'ImportSpecifier' && def.node.imported.name === 'DateTime')
-    }
-    if (property(node) === 'DateTime') {
-        return variable(context, node.object)?.defs.some((def) =>
-            def.type === 'ImportBinding' && def.parent.source.value === 'luxon' &&
-            def.node.type === 'ImportNamespaceSpecifier')
-    }
-    return false
-}
-
+// reporting parameters/local variables which happen to be named Temporal.
 function temporalNamespace(context, node) {
     const supportedSource = (source) => source === 'temporal-polyfill' ||
         source.startsWith('temporal-polyfill/') || source === '@ddd/conference-config' || source.endsWith('/temporal')
@@ -60,62 +48,14 @@ function temporalNamespace(context, node) {
 
 export default {
     rules: {
-        'use-conference-date-time': {
-            meta: {
-                type: 'problem',
-                schema: [{ type: 'object', properties: { deferConstruction: { type: 'boolean' } }, additionalProperties: false }],
-                messages: {
-                    useHelper: `Use standard Temporal values from the configured conference date helpers. ${guide}`,
-                    deferConstruction: `Construct config dates in property getters or functions, after initializeTemporal() has completed. ${guide}`,
-                },
-            },
-            create(context) {
-                return {
-                    'CallExpression, NewExpression'(node) {
-                        if (!context.options[0]?.deferConstruction) return
-                        if (context.sourceCode.getAncestors(node).some((ancestor) =>
-                            ['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(ancestor.type))) return
-                        const helpers = ['conferenceDate', 'conferenceTime', 'conferenceDayStart', 'conferenceInstant']
-                        const callee = node.callee
-                        const helperImport = callee.type === 'Identifier' && variable(context, callee)?.defs.some((def) =>
-                            def.type === 'ImportBinding' && def.node.type === 'ImportSpecifier' && helpers.includes(def.node.imported.name))
-                        const namespaceHelper = helpers.includes(property(callee)) && variable(context, callee.object)?.defs.some((def) =>
-                            def.type === 'ImportBinding' && def.node.type === 'ImportNamespaceSpecifier')
-                        let temporalCall = false
-                        for (let member = callee; member?.type === 'MemberExpression'; member = member.object) {
-                            if (temporalNamespace(context, member.object)) temporalCall = true
-                        }
-                        if (helperImport || namespaceHelper || temporalCall) context.report({ node, messageId: 'deferConstruction' })
-                    },
-                    'ImportDeclaration, ImportExpression'(node) {
-                        const source = node.source.value
-                        if (source === 'luxon' || source === 'temporal-polyfill' ||
-                            (typeof source === 'string' && source.startsWith('temporal-polyfill/'))) context.report({ node, messageId: 'useHelper' })
-                    },
-                    MemberExpression(node) {
-                        if (((node.object.type === 'Identifier' && node.object.name === 'Temporal' &&
-                            !variable(context, node.object)?.defs.length) ||
-                            (property(node.object) === 'Temporal' && globalObject(context, node.object.object))) && property(node) !== 'Now') {
-                            context.report({ node, messageId: 'useHelper' })
-                        }
-                    },
-                }
-            },
-        },
         'no-temporal-coercion': {
             meta: {
                 type: 'problem', schema: [],
                 messages: { compare: `Use Temporal's compare(), equals(), until()/since(), or explicit epoch values; implicit Temporal coercion throws. ${guide}` },
             },
             create(context) {
-                function isTemporal(node) {
-                    const services = context.sourceCode.parserServices
-                    if (!services?.program || !services.esTreeNodeToTSNodeMap) return false
-                    const type = services.program.getTypeChecker().getTypeAtLocation(services.esTreeNodeToTSNodeMap.get(node))
-                    return (type.isUnion() ? type.types : [type]).some((part) =>
-                        part.getSymbol()?.declarations?.some((declaration) =>
-                            /(?:temporal-spec|lib\..*temporal).*\.d\.ts$/.test(declaration.getSourceFile().fileName)))
-                }
+                const isTemporal = (node) => typesOf(context, node).some(({ files }) =>
+                    files.some((file) => /(?:temporal-spec|lib\..*temporal).*\.d\.ts$/.test(file)))
                 return {
                     BinaryExpression(node) {
                         if (['<', '<=', '>', '>=', '+', '-', '*', '/', '%', '**', '==', '!=', '|', '&', '^', '<<', '>>', '>>>'].includes(node.operator) &&
@@ -143,7 +83,6 @@ export default {
                 return {
                     MemberExpression(node) {
                         if ((globalDate(context, node.object) && property(node) === 'now') ||
-                            (luxonDateTime(context, node.object) && ['now', 'local', 'utc'].includes(property(node))) ||
                             (property(node) === 'Now' && temporalNamespace(context, node.object))) {
                             context.report({ node, messageId: 'useProvider' })
                         }
@@ -167,18 +106,7 @@ export default {
             },
             create(context) {
                 const methods = new Set(['getDate', 'getDay', 'getFullYear', 'getMonth', 'getHours', 'getMinutes', 'getSeconds', 'setDate', 'setFullYear', 'setMonth', 'setHours', 'setMinutes', 'setSeconds', 'toLocaleDateString', 'toLocaleTimeString', 'toLocaleString', 'toDateString', 'toTimeString', 'getYear', 'setYear'])
-                function isNativeDate(node) {
-                    const services = context.sourceCode.parserServices
-                    if (services?.program && services.esTreeNodeToTSNodeMap) {
-                        const type = services.program.getTypeChecker().getTypeAtLocation(services.esTreeNodeToTSNodeMap.get(node))
-                        const parts = type.isUnion() ? type.types : [type]
-                        return parts.some((part) => part.getSymbol()?.name === 'Date')
-                    }
-                    if (node.type === 'NewExpression') return globalDate(context, node.callee)
-                    return variable(context, node)?.defs.some((def) =>
-                        def.node.type === 'VariableDeclarator' && def.node.init?.type === 'NewExpression' &&
-                        globalDate(context, def.node.init.callee))
-                }
+                const isNativeDate = (node) => typesOf(context, node).some(({ name }) => name === 'Date')
                 return {
                     NewExpression(node) {
                         // Numeric calendar components use the host timezone; epoch milliseconds are safe.
