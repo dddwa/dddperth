@@ -1,13 +1,13 @@
 // Sponsor operations shared by the web UI and the CLI in add-sponsor.mjs, so
 // both write logos, config entries and portal-import records the same way.
 
-import { spawnSync } from 'child_process'
+import { execFile, spawnSync } from 'child_process'
 import fs from 'fs/promises'
 import os from 'os'
 import path from 'path'
-import prettier from 'prettier'
 import { Project } from 'ts-morph'
 import { fileURLToPath } from 'url'
+import { promisify } from 'util'
 import { attachFilesToIssue, fetchExhibitorRoom, loadJiraSession } from './jira-attach.mjs'
 import { processLogo } from './process-logo.mjs'
 import { SPONSOR_TIERS } from './sponsor-tiers.mjs'
@@ -357,12 +357,11 @@ export async function getSponsorsByYear(year) {
 
 // The config edits below splice text into the tier arrays, which leaves
 // indentation wherever the splice put it. Formatting with the repo's own
-// Prettier config after each write keeps the diff to the entry itself. The
-// indent width lives in .editorconfig, which only the Prettier CLI reads by default.
+// oxfmt config after each write keeps the diff to the entry itself.
 async function saveFormatted(sourceFile) {
     const filePath = sourceFile.getFilePath()
-    const options = (await prettier.resolveConfig(filePath, { editorconfig: true })) ?? {}
-    await fs.writeFile(filePath, await prettier.format(sourceFile.getFullText(), { ...options, filepath: filePath }))
+    await fs.writeFile(filePath, sourceFile.getFullText())
+    await promisify(execFile)(path.join(ROOT_DIR, 'core/node_modules/.bin/oxfmt'), [filePath], { cwd: ROOT_DIR })
 }
 
 // Function to automatically add sponsor to TypeScript config file

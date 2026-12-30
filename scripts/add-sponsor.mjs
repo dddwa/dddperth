@@ -545,10 +545,10 @@ function getHTML(years) {
                             const logoUrl = sponsor.logoUrlLightMode || sponsor.logoUrlDarkMode || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPk5vIExvZ288L3RleHQ+PC9zdmc+';
                             html +=
                                 '<div class="sponsor-card">' +
-                                    '<img src="' + logoUrl + '" alt="' + sponsor.name + '" class="sponsor-logo" onerror="this.style.display=\\\'none\\\'">' +
+                                    '<img src="' + logoUrl + '" alt="' + sponsor.name + '" class="sponsor-logo" onerror="this.style.display=\\'none\\'">' +
                                     '<h4>' + sponsor.name + '</h4>' +
                                     (sponsor.website ? '<a href="' + sponsor.website + '" target="_blank" style="font-size: 12px;">Visit Website</a>' : '') +
-                                    '<button class="update-logo-btn" onclick="updateSponsorLogo(\\\'' + sponsor.name + '\\\', \\\'' + year + '\\\')">🔄 Update Logo</button>' +
+                                    '<button class="update-logo-btn" onclick="updateSponsorLogo(\\'' + sponsor.name + '\\', \\'' + year + '\\')">🔄 Update Logo</button>' +
                                 '</div>';
                         }
 

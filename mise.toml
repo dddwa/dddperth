@@ -2,4 +2,4 @@
 # Match the Node major used by every GitHub Actions workflow.
 node = "26"
 # Keep this in sync with the root package.json packageManager field.
-pnpm = "12.18.0"
+pnpm = "12.31.0"

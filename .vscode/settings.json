@@ -4,14 +4,9 @@
     "[xml]": {
         "editor.defaultFormatter": "DotJoshJohnson.xml"
     },
-    "typescript.tsdk": "node_modules/typescript/lib",
     "typescript.preferences.importModuleSpecifier": "shortest",
     "typescript.tsserver.maxTsServerMemory": 4096,
-    "eslint.runtime": "node",
-    "eslint.execArgv": [
-        "--max_old_space_size=4096"
-    ],
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.defaultFormatter": "oxc.oxc-vscode",
     "editor.codeActionsOnSave": {
         "source.organizeImports": "explicit"
     },

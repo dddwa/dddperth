@@ -21,6 +21,7 @@ Our [Venue](/venue) page has more information.
 
 // The installed app's side of the contract.
 function evaluate(code: string) {
+    // oxlint-disable-next-line typescript/no-implied-eval -- The app evaluates the served code this way.
     return new Function('React', 'ReactDOM', '_jsx_runtime', code)(React, ReactDOM, jsxRuntime) as {
         default: (props: { components?: Record<string, unknown> }) => ReactNode
         frontmatter: Record<string, unknown>
