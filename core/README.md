@@ -15,6 +15,8 @@ pnpm start
 
 Open http://localhost:3800 — you should see DevConf Example.
 
+[`docs/features.md`](./docs/features.md) lists what the site can do and how to switch each feature on.
+
 ## Creating a new conference fork
 
 Use the bundled Claude Code skill:
