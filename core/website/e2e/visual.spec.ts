@@ -28,8 +28,6 @@ import { ROUTES, VISUAL_MASK_SELECTORS } from './routes'
  * `routes.ts`:
  *
  *  - `visualScope` clips the capture to a selector (usually `#main`).
- *    `maxDiffPixelRatio` is a *ratio*, so a very tall full-page capture
- *    absorbs proportionally more real regression before it trips.
  *  - `VISUAL_MASK_SELECTORS` paints over sponsor artwork, which changes for
  *    commercial rather than code reasons. Masking (not hiding) keeps layout
  *    intact, so the space a sponsor grid occupies is still compared.
@@ -155,10 +153,8 @@ for (const route of ROUTES) {
 }
 
 /**
- * The header gets its own baseline because `home` is the only full-page
- * capture, and at ~3200px tall its 2% ratio tolerance absorbs a header change
- * whole: replacing a nav link passed every `home` baseline. Scoped to
- * `#header`, the same change is a large share of the image.
+ * The header gets its own baseline so a change to it shows up by name, rather
+ * than somewhere in the full-page `home` capture.
  */
 test('the site header matches its visual baseline', async ({ page }) => {
     await page.goto('/e2e-content-fixture')

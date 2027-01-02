@@ -88,6 +88,11 @@ export default defineConfig({
             },
         },
     },
+    // Same reason as the ssr list above: Vite only finds these once a page asks
+    // for them, then reloads whatever is open. In the e2e suites that's mid-test.
+    optimizeDeps: {
+        include: ['@ark-ui/react/dialog', '@ark-ui/react/factory', '@ark-ui/react/portal', '@ddd/conference-config > temporal-polyfill', 'zod'],
+    },
     server: {
         port: 3800,
         hmr: {
