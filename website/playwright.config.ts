@@ -157,10 +157,10 @@ export default defineConfig({
     ],
     expect: {
         toHaveScreenshot: {
-            // Cross-engine font/subpixel rendering differs slightly even
-            // with identical CSS; a small tolerance avoids flagging noise
-            // while still catching real layout/style regressions.
-            maxDiffPixelRatio: 0.02,
+            // A count, not a ratio: 2% of a tall page once hid a new link
+            // underline and a reworded date. The pinned container renders
+            // identically on ARM and x86, so this only needs to be above zero.
+            maxDiffPixels: 5,
             animations: 'disabled',
         },
     },
