@@ -2,6 +2,10 @@
 
 One-off steps for forks that predate a structural change in core. `/core-pull` sends you here when a pull crosses one. Newest first.
 
+## Stricter visual tests (December 2026)
+
+Run `pnpm vr --update-snapshots=all`, review the images, and commit them. The suite now fails on more than 5 changed pixels, where it used to allow 2% of the page, so older baselines may hide changes that are already live.
+
 ## ESLint to oxlint, TypeScript 7 (December 2026)
 
 From the fork's root:

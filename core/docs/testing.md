@@ -56,8 +56,8 @@ pnpm vr --update-snapshots   # regenerate, then review the image diff like code
 
 - **Always use the container**, which is why it's `pnpm vr` and not `pnpm e2e-visual`. macOS renders text with different fonts, so line wrapping moves and baselines made on the host fail CI by 3-20%.
 - **The image tag in `pr.yml` must match `@playwright/test`.** `playwright-image-pin.test.ts` fails if they drift. After bumping Playwright, update the tag and regenerate.
-- **The tolerance is a ratio** (2%), so tall captures hide more. Scope a route with `visualScope`; `/` stays full-page so the header and footer are covered somewhere. The header also has its own baseline, plus a sweep for horizontal overflow from 320 to 1600px in each state in `HEADER_DATE_STATES`.
-- **A small change on `/` may not trip it.** Swapping the whole sponsor strip doesn't. Anything that must be caught needs its own scoped baseline or an assertion.
+- **The limit is a handful of pixels** (`maxDiffPixels`), because the container renders identically on ARM and x86. Any failure is a real change. Don't raise the limit to get past one.
+- **Most routes are scoped with `visualScope`**; `/` stays full-page so the header and footer are covered somewhere. The header also has its own baseline, plus a sweep for horizontal overflow from 320 to 1600px in each state in `HEADER_DATE_STATES`.
 - **Prefer `visualScope` to masking.** A mask over the sponsor grid once turned most of `/agenda` into a blank rectangle that proved nothing.
 - **A WebKit `page.goto` timeout is load, not a diff.** Read the error before regenerating.
 - `/e2e-content-fixture` carries one external link on purpose, so the baselines cover the external-link arrow.

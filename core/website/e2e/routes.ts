@@ -42,12 +42,8 @@ export interface E2eRoute {
      * Optional selector to scope the *visual* baseline to. Defaults to a
      * full-page capture.
      *
-     * Worth scoping for long pages, because `maxDiffPixelRatio` is a
-     * **ratio**: a 10,000px-tall full-page capture absorbs several times more
-     * real regression before it trips than a 2,000px one does. A sponsor grid
-     * or a full-day agenda below the fold is both the least interesting part
-     * of the page and the part that dilutes the tolerance most. Scoping also
-     * cuts the committed baseline size substantially.
+     * Worth scoping for long pages: a change to the header or footer then
+     * doesn't touch every baseline, and the committed images are smaller.
      *
      * Only affects `visual.spec.ts` — the a11y and focus-visible suites always
      * scan the whole document.
